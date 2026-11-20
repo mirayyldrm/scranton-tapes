@@ -4,6 +4,8 @@ An unofficial wiki for **The Office (US)**, presented as the documentary crew's 
 from Dunder Mifflin Paper Company, Scranton branch. Built with React, React Router and Tailwind CSS
 for the SE 3355 Web Programming midterm project.
 
+**Live site:** https://scranton-tapes.vercel.app
+
 > Work in progress: the full README (features, architecture, requirement table) arrives in the final phase.
 
 ## Run locally
