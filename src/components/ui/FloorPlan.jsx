@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
-import { ROOMS } from '../../utils/constants'
+import { BULLPEN, ROOMS } from '../../utils/constants'
 import { pluralize } from '../../utils/format'
+import FireAlarmButton from './fireDrill/FireAlarmButton'
 
 /** Finds the TVMaze episode configured as "filmed here" for a room. */
 function findEpisode(episodes, filmedHere) {
@@ -51,6 +52,33 @@ function Room({ room, episode, note }) {
   )
 }
 
+/** The open-plan bullpen: desks (decoration only) and the fire alarm pull station. */
+function Bullpen({ episode }) {
+  return (
+    <div data-area="bullpen" className="flex flex-col justify-between gap-3 rounded-sm border-2 border-dashed border-blueprint-line/40 p-3">
+      <div>
+        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blueprint-line">Bullpen</p>
+        <div aria-hidden="true" className="mt-3 hidden grid-cols-4 gap-3 lg:grid">
+          {Array.from({ length: 8 }, (_, index) => (
+            <span key={index} className="h-7 rounded-[2px] border border-blueprint-line/50" />
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-2">
+          <p className="max-w-56 text-xs text-blueprint-ink">Smell smoke? Pull the alarm to start Dwight&apos;s fire drill.</p>
+          {episode && (
+            <Link to={`/episodes/${episode.id}`} className={noteLinkClass}>
+              <span aria-hidden="true">🎬 </span>Filmed here: {episode.name}
+            </Link>
+          )}
+        </div>
+        <FireAlarmButton />
+      </div>
+    </div>
+  )
+}
+
 /**
  * Blueprint of the Scranton office, used as the Home page's main navigation.
  * Layout comes from the .floor-plan grid areas in index.css (single column on phones).
@@ -67,15 +95,8 @@ export default function FloorPlan({ episodes, seasonCount }) {
           note={room.id === 'records' && seasonCount ? `${pluralize(seasonCount, 'fiscal year')} on file` : null}
         />
       ))}
-      {/* The bullpen: decorative desks, not a link */}
-      <div data-area="bullpen" aria-hidden="true" className="hidden rounded-sm border-2 border-dashed border-blueprint-line/40 p-3 lg:block">
-        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blueprint-line">Bullpen</p>
-        <div className="mt-3 grid grid-cols-4 gap-3">
-          {Array.from({ length: 8 }, (_, index) => (
-            <span key={index} className="h-7 rounded-[2px] border border-blueprint-line/50" />
-          ))}
-        </div>
-      </div>
+      {/* The bullpen: decorative desks plus the fire alarm for Dwight's fire drill */}
+      <Bullpen episode={findEpisode(episodes, BULLPEN.filmedHere)} />
     </nav>
   )
 }

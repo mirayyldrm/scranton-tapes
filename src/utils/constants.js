@@ -86,6 +86,9 @@ export const ROOMS = [
   { id: 'records', name: 'Records Room', to: '/seasons', section: 'Fiscal Years', area: 'records', filmedHere: null },
 ]
 
+/** The bullpen is not a door to a page; it holds the fire alarm ("Stress Relief" fire drill). */
+export const BULLPEN = { filmedHere: { season: 5, number: 14 } }
+
 /** Main navigation, shared by the Navbar and the mobile menu. */
 export const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -106,5 +109,6 @@ export const STORAGE_KEYS = {
   legacyHalloween: 'scranton:pref:halloween',
   visits: 'scranton:pref:visits',
   watched: 'scranton:pref:watched',
+  fireDrillBest: 'scranton:pref:fire-drill-best',
   olympicsScores: 'scranton:pref:olympics-scores',
 }

@@ -48,6 +48,18 @@
   --animate-reel-spin: reel-spin 1.4s cubic-bezier(0.15, 0.75, 0.25, 1) both;
   --animate-lever-kick: lever-kick 650ms ease-in-out;
   --animate-bulbs: bulbs 1.2s steps(1, end) infinite;
+  --animate-alarm-pulse: alarm-pulse 2s ease-in-out infinite;
+
+  /* Fire drill: a slow red glow (0.5 Hz, smooth: no flashing) */
+  @keyframes alarm-pulse {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
 
   /* Casino Night reels: the strip scrolls up until its last item (the winner) is in the window */
   @keyframes reel-spin {
@@ -381,7 +393,8 @@
     .floor-plan {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .floor-plan > [data-area='warehouse'] {
+    .floor-plan > [data-area='warehouse'],
+    .floor-plan > [data-area='bullpen'] {
       grid-column: 1 / -1;
     }
   }
