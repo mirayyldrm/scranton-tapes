@@ -149,7 +149,7 @@ export default function EpisodeDetail() {
     ({ signal }) => getEpisode(episodeId, { signal }),
   )
   // Episode list (for previous/next) + Office data for this episode's season only.
-  const archive = useEpisodeArchive(episode ? [episode.season] : [])
+  const archive = useEpisodeArchive(episode?.showId === SHOW_ID ? [episode.season] : [])
   const merged = archive.data?.find((item) => item.id === episodeId)
   const office = merged?.office ?? null
 

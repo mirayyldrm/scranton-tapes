@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useFetch } from '../../hooks/useFetch'
-import { getRandomQuote } from '../../services/officeApi'
+import { getRandomQuote, resetOfficeOutage } from '../../services/officeApi'
 import { buttonStyles } from '../../utils/styles'
 import ErrorState from './ErrorState'
 import LowerThird from './LowerThird'
@@ -29,7 +29,15 @@ export default function TalkingHead() {
 
       {error ? (
         <div className="mt-4">
-          <ErrorState compact title="Failed to load data" error={error} onRetry={retry} />
+          <ErrorState
+            compact
+            title="Failed to load data"
+            error={error}
+            onRetry={() => {
+              resetOfficeOutage()
+              retry()
+            }}
+          />
         </div>
       ) : (
         <div className="mt-4 grid gap-5 sm:grid-cols-[13rem_1fr] sm:items-center" aria-busy={loading}>

@@ -11,7 +11,7 @@
  * - React components read it through useSyncExternalStore (see hooks/useOfficeSeasons).
  */
 import { OFFICE_SEASON_COUNT } from '../utils/constants'
-import { getSeasonDetails, peekSeasonDetails } from './officeApi'
+import { getSeasonDetails, peekSeasonDetails, resetOfficeOutage } from './officeApi'
 
 export const ALL_OFFICE_SEASONS = Array.from({ length: OFFICE_SEASON_COUNT }, (_, index) => index + 1)
 
@@ -68,7 +68,9 @@ function loadSeason(season) {
  * Seasons that failed before are skipped unless `retryFailed` is true.
  */
 export function requestOfficeSeasons(seasons = ALL_OFFICE_SEASONS, { retryFailed = false } = {}) {
+  if (retryFailed) resetOfficeOutage()
   for (const season of seasons) {
+    if (!ALL_OFFICE_SEASONS.includes(season)) continue // e.g. /seasons/12: nothing to ask for
     if (isLoadedOrLoading(season)) continue
     if (state.failed.includes(season) && !retryFailed) continue
     loadSeason(season)

@@ -24,7 +24,8 @@ export default function Layout() {
 
       <Navbar />
 
-      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+      {/* overflow-x-clip: the focus-pull's slight zoom must not cause a horizontal scrollbar */}
+      <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
         <PageTransition>
           <Outlet />
         </PageTransition>

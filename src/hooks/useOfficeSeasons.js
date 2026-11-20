@@ -15,8 +15,9 @@ import {
  *            done: boolean, available: boolean, unavailable: boolean, retry: () => void }}
  *   `unavailable` = everything finished and nothing could be loaded: hide Office-only UI.
  */
-export function useOfficeSeasons(seasons = ALL_OFFICE_SEASONS) {
+export function useOfficeSeasons(requested = ALL_OFFICE_SEASONS) {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot)
+  const seasons = requested.filter((season) => ALL_OFFICE_SEASONS.includes(season))
   const seasonsKey = seasons.join(',')
 
   useEffect(() => {

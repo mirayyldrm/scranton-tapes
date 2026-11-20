@@ -10,16 +10,36 @@
  */
 import { CACHE_TTL, OFFICE_API_BASE_URL, REQUEST_SETTINGS } from '../utils/constants'
 import { cachedRequest, peekCache } from './cache'
-import { fetchJson } from './http'
+import { ApiError, fetchJson } from './http'
 import { createRequestQueue } from './requestQueue'
 
 const settings = REQUEST_SETTINGS.office
 const queue = createRequestQueue(settings)
 
+/**
+ * Circuit breaker: once the API has failed to answer (after all retries), requests made in
+ * the next minute fail immediately instead of each waiting through its own retries.
+ * This lets pages hide Office-only fields quickly when the API is down.
+ */
+const OUTAGE_COOLDOWN = 60_000
+let outageUntil = 0
+
+function isOutageError(error) {
+  return error instanceof ApiError && (error.kind === 'network' || error.kind === 'timeout' || error.status >= 500)
+}
+
+/** Lets the next request try the network again (used by "Try again" buttons). */
+export function resetOfficeOutage() {
+  outageUntil = 0
+}
+
 function officeFetch(path, signal, init) {
-  return queue(
-    () =>
-      fetchJson(`${OFFICE_API_BASE_URL}${path}`, {
+  return queue(async () => {
+    if (Date.now() < outageUntil) {
+      throw new ApiError('The Office API is not answering right now.', { kind: 'network' })
+    }
+    try {
+      return await fetchJson(`${OFFICE_API_BASE_URL}${path}`, {
         signal,
         init,
         timeout: settings.timeout,
@@ -27,9 +47,12 @@ function officeFetch(path, signal, init) {
         backoffBase: settings.backoffBase,
         // Cloudflare's 429 page has no CORS header, so the browser reports it as a network error.
         retryOnNetworkError: true,
-      }),
-    signal,
-  )
+      })
+    } catch (error) {
+      if (isOutageError(error)) outageUntil = Date.now() + OUTAGE_COOLDOWN
+      throw error
+    }
+  }, signal)
 }
 
 /* ---------- Mappers ---------- */

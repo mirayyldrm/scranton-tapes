@@ -27,6 +27,10 @@
   --color-postit: #f6d860;
   --color-viewfinder: #1d232b;
 
+  /* Chart series colours, validated for colour-blind separation on the paper surface */
+  --color-series-tvmaze: #2d62b3;
+  --color-series-imdb: #c2650a;
+
   --animate-focus-pull: focus-pull 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
   --animate-rec-blink: rec-blink 1.4s steps(1, end) infinite;
   --animate-grain: grain 0.9s steps(6) infinite;
@@ -111,6 +115,8 @@
   --color-rec: #ff3b1f;
   --color-postit: #ff9a3c;
   --color-viewfinder: #ff3b1f;
+  --color-series-tvmaze: #d86a14;
+  --color-series-imdb: #9473ea;
 }
 
 @layer base {
