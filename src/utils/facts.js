@@ -3,7 +3,7 @@
  * General facts are always available; archive facts use real numbers from data that is
  * already cached (e.g. "FACT: The archive holds 202 episodes.").
  */
-import { byImdbRating, mean, officeEntries } from './stats'
+import { byImdbRating, mean, officeEntries, topTied } from './stats'
 import { mergeOfficeData } from './matching'
 import { formatRating } from './format'
 
@@ -35,9 +35,14 @@ export function buildArchiveFacts({ episodes, cast, seasons, officeBySeason } = 
   if (seasons?.length) facts.push(`FACT: ${seasons.length} fiscal years are on file in the records room.`)
   if (cast?.length) facts.push(`FACT: ${cast.length} employees carry a Dunder Mifflin staff badge.`)
   if (episodes?.length && officeBySeason && Object.keys(officeBySeason).length) {
-    const entries = officeEntries(mergeOfficeData(episodes, officeBySeason))
-    const best = [...entries].sort(byImdbRating)[0]
-    if (best) facts.push(`FACT: The highest-rated tape, "${best.title}", scores ${formatRating(best.imdbRating)} on IMDb.`)
+    const entries = officeEntries(mergeOfficeData(episodes, officeBySeason)).sort(byImdbRating)
+    const best = topTied(entries, (entry) => entry.imdbRating)
+    if (best.length === 1) {
+      facts.push(`FACT: The highest-rated tape, "${best[0].title}", scores ${formatRating(best[0].imdbRating)} on IMDb.`)
+    } else if (best.length > 1) {
+      const titles = best.map((entry) => `"${entry.title}"`).join(' and ')
+      facts.push(`FACT: It's a tie. ${titles} share the top IMDb score of ${formatRating(best[0].imdbRating)}.`)
+    }
   }
   return facts
 }

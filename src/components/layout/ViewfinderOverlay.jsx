@@ -63,8 +63,8 @@ export default function ViewfinderOverlay({ children }) {
       <div className="absolute bottom-4 left-4 flex flex-col items-start gap-1 font-mono text-[11px] font-medium uppercase tracking-wider sm:bottom-6 sm:left-7 sm:text-xs">
         {children}
         <div className="flex items-center gap-2 rounded-sm bg-ink/80 px-2 py-1 text-paper">
-          <span className="flex items-center gap-1.5 text-rec">
-            <span className="h-2.5 w-2.5 rounded-full bg-rec motion-safe:animate-rec-blink" />
+          <span className="flex items-center gap-1.5 text-rec-on-ink">
+            <span className="h-2.5 w-2.5 rounded-full bg-rec-on-ink motion-safe:animate-rec-blink" />
             Rec
           </span>
           <Timecode />

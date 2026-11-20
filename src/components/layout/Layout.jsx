@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useHalloween } from '../../hooks/useHalloween'
 import { addWuphfs, createWuphfBatch } from '../../utils/wuphf'
 import Footer from './Footer'
@@ -16,6 +16,17 @@ import { WuphfButton, WuphfToasts } from './Wuphf'
 export default function Layout() {
   const { isHalloween } = useHalloween()
   const [wuphfs, setWuphfs] = useState([])
+  const { pathname } = useLocation()
+  const mainRef = useRef(null)
+  const lastPathname = useRef(pathname)
+
+  // After client-side navigation, move keyboard/screen-reader focus to the new page content
+  // (a full page load would do this by itself). Nothing happens on the first page.
+  useEffect(() => {
+    if (lastPathname.current === pathname) return
+    lastPathname.current = pathname
+    mainRef.current?.focus({ preventScroll: true })
+  }, [pathname])
 
   const sendWuphf = () => setWuphfs((current) => addWuphfs(current, createWuphfBatch()))
   const dismissWuphf = (id) => setWuphfs((current) => current.filter((item) => item.id !== id))
@@ -32,7 +43,7 @@ export default function Layout() {
       <Navbar actions={<WuphfButton onWuphf={sendWuphf} />} />
 
       {/* overflow-x-clip: the focus-pull's slight zoom must not cause a horizontal scrollbar */}
-      <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
+      <main ref={mainRef} id="main" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
         <PageTransition>
           <Outlet />
         </PageTransition>

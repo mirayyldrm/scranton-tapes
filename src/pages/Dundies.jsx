@@ -94,9 +94,11 @@ export default function Dundies() {
           {/* Announces each winner to screen readers */}
           <p aria-live="polite" className="sr-only">
             {lastOpened &&
-              (lastOpened.nominees[0]
-                ? `And the Dundie for ${lastOpened.title} goes to ${lastOpened.nominees[0].name}.`
-                : `The ${lastOpened.title} envelope got lost in the mail.`)}
+              (lastOpened.winners.length === 0
+                ? `The ${lastOpened.title} envelope got lost in the mail.`
+                : `${lastOpened.winners.length > 1 ? "It's a tie! " : ''}The Dundie for ${lastOpened.title} goes to ${lastOpened.winners
+                    .map((winner) => winner.name)
+                    .join(' and ')}.`)}
           </p>
 
           <ol className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

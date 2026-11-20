@@ -23,7 +23,8 @@
   --color-blueprint-ink: #eaf2ff;
   --color-ink: #1d232b;
   --color-ink-soft: #525a64;
-  --color-rec: #d6312b;
+  --color-rec: #b8281f; /* passes WCAG AA as text on paper, beige and fluorescent */
+  --color-rec-on-ink: #ff6b5e; /* lighter red for the dark viewfinder pills */
   --color-postit: #f6d860;
   --color-viewfinder: #1d232b;
 
@@ -182,6 +183,7 @@
   --color-ink: #f6ecdd;
   --color-ink-soft: #c9b6d6;
   --color-rec: #ff3b1f;
+  --color-rec-on-ink: #c4221a;
   --color-postit: #ff9a3c;
   --color-viewfinder: #ff3b1f;
   --color-series-tvmaze: #d86a14;

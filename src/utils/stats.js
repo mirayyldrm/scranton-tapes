@@ -11,11 +11,27 @@ export function mean(values) {
 }
 
 /**
- * Sort comparator for Office entries: higher IMDb rating first; on a tie, more votes first.
- * Shared by every "best episode" so all pages crown the same winner.
+ * Sort comparator for Office entries: higher IMDb rating first, then more votes.
+ * Only decides the display order; who is "best" is decided by topTied(), so equal
+ * ratings are reported as a tie everywhere instead of being broken by votes.
  */
 export function byImdbRating(a, b) {
   return (b.imdbRating ?? 0) - (a.imdbRating ?? 0) || (b.totalVotes ?? 0) - (a.totalVotes ?? 0)
+}
+
+/**
+ * All items that share the highest score (one item normally, several on a tie).
+ * Items without a numeric score are ignored.
+ * @template T
+ * @param {T[]} items
+ * @param {(item: T) => number|null|undefined} getScore
+ * @returns {T[]}
+ */
+export function topTied(items, getScore) {
+  const scored = items.filter((item) => Number.isFinite(getScore(item)))
+  if (scored.length === 0) return []
+  const best = Math.max(...scored.map(getScore))
+  return scored.filter((item) => getScore(item) === best)
 }
 
 /** Rounds to one decimal place (keeps null). */
@@ -84,17 +100,21 @@ export function groupByCredit(entries, field) {
  */
 export function summarizeEpisodes(episodes) {
   const entries = officeEntries(episodes)
-  const byImdb = [...entries].sort(byImdbRating)
-  const byTvmaze = [...episodes].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+  const topImdb = topTied(entries, (entry) => entry.imdbRating).map((entry) => entry.episodes[0])
 
   return {
     episodeCount: episodes.length,
     averageTvmaze: mean(episodes.map((episode) => episode.rating)),
     averageImdb: mean(entries.map((entry) => entry.imdbRating)),
     totalVotes: entries.length ? entries.reduce((sum, entry) => sum + (entry.totalVotes ?? 0), 0) : null,
-    /** Best episode by IMDb when Office data is available, otherwise by TVMaze rating. */
-    bestEpisode: byImdb[0]?.episodes[0] ?? byTvmaze[0] ?? null,
-    bestBy: byImdb.length ? 'imdb' : 'tvmaze',
+    /**
+     * Best episode(s) by IMDb when Office data is available, otherwise by TVMaze rating.
+     * More than one episode means a tie; pages show all of them.
+     */
+    bestEpisodes: (topImdb.length ? topImdb : topTied(episodes, (episode) => episode.rating)).sort(
+      (a, b) => a.season - b.season || a.number - b.number,
+    ),
+    bestBy: topImdb.length ? 'imdb' : 'tvmaze',
     entries,
   }
 }

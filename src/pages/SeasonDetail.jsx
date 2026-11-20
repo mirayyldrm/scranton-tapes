@@ -133,11 +133,19 @@ export default function SeasonDetail() {
             <StatTile label="Avg. TVMaze rating" value={formatRating(summary.averageTvmaze)} />
             {hasImdb && <StatTile label="Avg. IMDb rating" value={formatRating(summary.averageImdb)} />}
             {hasImdb && <StatTile label="IMDb votes" value={formatNumber(summary.totalVotes)} />}
-            {summary.bestEpisode && (
-              <StatTile label={`Best episode (${summary.bestBy === 'imdb' ? 'IMDb' : 'TVMaze'})`} value={episodeCode(summary.bestEpisode.season, summary.bestEpisode.number)}>
-                <Link to={`/episodes/${summary.bestEpisode.id}`} className={textLinkStyles}>
-                  {summary.bestEpisode.name}
-                </Link>
+            {summary.bestEpisodes.length > 0 && (
+              <StatTile
+                label={`Best episode (${summary.bestBy === 'imdb' ? 'IMDb' : 'TVMaze'})${summary.bestEpisodes.length > 1 ? ' · tie' : ''}`}
+                value={summary.bestEpisodes.map((episode) => episodeCode(episode.season, episode.number)).join(' & ')}
+              >
+                {summary.bestEpisodes.map((episode, index) => (
+                  <span key={episode.id}>
+                    {index > 0 && ' & '}
+                    <Link to={`/episodes/${episode.id}`} className={textLinkStyles}>
+                      {episode.name}
+                    </Link>
+                  </span>
+                ))}
               </StatTile>
             )}
           </section>

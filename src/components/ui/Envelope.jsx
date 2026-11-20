@@ -3,13 +3,17 @@ import { Link } from 'react-router'
 /**
  * A Dundie award envelope. Sealed: a paper envelope with a wax seal.
  * Opened: the flap folds back and the winner slides up, followed by the other nominees.
+ * When several candidates share the top score, all of them win: "It's a tie!".
  * Animations are CSS only; reduced-motion users see the result immediately.
  *
- * @param {{ award: { id: string, title: string, description: string, nominees: Array<{ name: string, to: string, stat: string }> },
+ * @param {{ award: { id: string, title: string, description: string,
+ *                    winners: Array<{ name: string, to: string, stat: string }>,
+ *                    nominees: Array<{ name: string, to: string, stat: string }> },
  *           opened: boolean, number: number }} props
  */
 export default function Envelope({ award, opened, number }) {
-  const [winner, ...others] = award.nominees
+  const { winners, nominees: others } = award
+  const isTie = winners.length > 1
   const headingId = `dundie-${award.id}`
 
   return (
@@ -40,15 +44,22 @@ export default function Envelope({ award, opened, number }) {
               className="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 origin-top bg-paper-dim opacity-0 [clip-path:polygon(0_0,100%_0,50%_100%)] motion-safe:animate-flap-open motion-safe:opacity-100"
             />
             <div className="motion-safe:animate-reveal">
-              {winner ? (
+              {winners.length > 0 ? (
                 <>
                   <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-corporate">
-                    <span aria-hidden="true">🏆 </span>And the Dundie goes to
+                    <span aria-hidden="true">🏆 </span>
+                    {isTie ? "It's a tie! The Dundie goes to" : 'And the Dundie goes to'}
                   </p>
-                  <Link to={winner.to} className="mt-1 block text-2xl font-bold leading-tight text-ink hover:text-corporate hover:underline">
-                    {winner.name}
-                  </Link>
-                  <p className="mt-1 font-mono text-xs text-ink-soft">{winner.stat}</p>
+                  <ul className={isTie ? 'mt-1 space-y-2' : 'mt-1'}>
+                    {winners.map((winner) => (
+                      <li key={winner.to + winner.name}>
+                        <Link to={winner.to} className="block text-2xl font-bold leading-tight text-ink hover:text-corporate hover:underline">
+                          {winner.name}
+                        </Link>
+                        <p className="mt-1 font-mono text-xs text-ink-soft">{winner.stat}</p>
+                      </li>
+                    ))}
+                  </ul>
                   {others.length > 0 && (
                     <div className="mt-4 border-t border-dashed border-rule pt-3">
                       <p className="text-xs text-ink-soft">Also nominated</p>
