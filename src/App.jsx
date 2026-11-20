@@ -2,13 +2,15 @@ import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import HalloweenProvider from './components/layout/HalloweenProvider'
 import Layout from './components/layout/Layout'
-import ComingSoon from './components/ui/ComingSoon'
+import Dundies from './pages/Dundies'
 import Employees from './pages/Employees'
 import EpisodeDetail from './pages/EpisodeDetail'
 import Episodes from './pages/Episodes'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import Olympics from './pages/Olympics'
 import PersonDetail from './pages/PersonDetail'
+import Report from './pages/Report'
 import RouteError from './pages/RouteError'
 import SeasonDetail from './pages/SeasonDetail'
 import Seasons from './pages/Seasons'
@@ -17,7 +19,6 @@ import Visitors from './pages/Visitors'
 /**
  * Route table. Every page renders inside <Layout> (navbar, footer, viewfinder).
  * The pathless child route holds the error boundary, so a crashing page keeps the navbar.
- * Sections marked ComingSoon are built in the next phases of the project.
  */
 const router = createBrowserRouter([
   {
@@ -35,9 +36,9 @@ const router = createBrowserRouter([
           { path: 'seasons', element: <Seasons /> },
           { path: 'seasons/:number', element: <SeasonDetail /> },
           { path: 'visitors', element: <Visitors /> },
-          { path: 'dundies', element: <ComingSoon title="The Dundies" eyebrow="Tape 006 · Ceremony" /> },
-          { path: 'report', element: <ComingSoon title="Quarterly Report" eyebrow="Tape 007 · Analytics" /> },
-          { path: 'olympics', element: <ComingSoon title="Office Olympics" eyebrow="Tape 008 · Games" /> },
+          { path: 'dundies', element: <Dundies /> },
+          { path: 'report', element: <Report /> },
+          { path: 'olympics', element: <Olympics /> },
           { path: '*', element: <NotFound /> },
         ],
       },

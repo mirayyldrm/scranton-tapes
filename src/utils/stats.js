@@ -10,6 +10,14 @@ export function mean(values) {
   return numbers.reduce((sum, value) => sum + value, 0) / numbers.length
 }
 
+/**
+ * Sort comparator for Office entries: higher IMDb rating first; on a tie, more votes first.
+ * Shared by every "best episode" so all pages crown the same winner.
+ */
+export function byImdbRating(a, b) {
+  return (b.imdbRating ?? 0) - (a.imdbRating ?? 0) || (b.totalVotes ?? 0) - (a.totalVotes ?? 0)
+}
+
 /** Rounds to one decimal place (keeps null). */
 export function round1(value) {
   return value === null ? null : Math.round(value * 10) / 10
@@ -76,7 +84,7 @@ export function groupByCredit(entries, field) {
  */
 export function summarizeEpisodes(episodes) {
   const entries = officeEntries(episodes)
-  const byImdb = [...entries].sort((a, b) => (b.imdbRating ?? 0) - (a.imdbRating ?? 0))
+  const byImdb = [...entries].sort(byImdbRating)
   const byTvmaze = [...episodes].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
 
   return {
@@ -89,4 +97,58 @@ export function summarizeEpisodes(episodes) {
     bestBy: byImdb.length ? 'imdb' : 'tvmaze',
     entries,
   }
+}
+
+/**
+ * Pearson correlation coefficient of two equally long number lists (-1 … 1).
+ * Returns null when it is undefined (fewer than two pairs, or no variation).
+ */
+export function pearson(xs, ys) {
+  const pairs = xs.map((x, index) => [x, ys[index]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+  if (pairs.length < 2) return null
+  const meanX = mean(pairs.map(([x]) => x))
+  const meanY = mean(pairs.map(([, y]) => y))
+  let covariance = 0
+  let varianceX = 0
+  let varianceY = 0
+  for (const [x, y] of pairs) {
+    covariance += (x - meanX) * (y - meanY)
+    varianceX += (x - meanX) ** 2
+    varianceY += (y - meanY) ** 2
+  }
+  if (varianceX === 0 || varianceY === 0) return null
+  return covariance / Math.sqrt(varianceX * varianceY)
+}
+
+/** Least-squares line y = slope·x + intercept (null when undefined). */
+export function linearFit(xs, ys) {
+  const pairs = xs.map((x, index) => [x, ys[index]]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))
+  if (pairs.length < 2) return null
+  const meanX = mean(pairs.map(([x]) => x))
+  const meanY = mean(pairs.map(([, y]) => y))
+  const denominator = pairs.reduce((sum, [x]) => sum + (x - meanX) ** 2, 0)
+  if (denominator === 0) return null
+  const slope = pairs.reduce((sum, [x, y]) => sum + (x - meanX) * (y - meanY), 0) / denominator
+  return { slope, intercept: meanY - slope * meanX }
+}
+
+/** Plain-English strength of a correlation coefficient. */
+export function describeCorrelation(r) {
+  if (r === null) return 'not measurable'
+  const size = Math.abs(r)
+  const strength = size >= 0.7 ? 'strong' : size >= 0.4 ? 'moderate' : size >= 0.2 ? 'weak' : 'no clear'
+  return `${strength} ${r >= 0 ? 'positive' : 'negative'} relationship`
+}
+
+/**
+ * Writers or directors ranked by average IMDb rating, keeping only people with at least
+ * `minEpisodes` episodes (so one lucky episode cannot top the table).
+ * @param {object[]} entries from officeEntries()
+ * @param {'writtenBy'|'directedBy'} field
+ * @param {number} minEpisodes
+ */
+export function leaderboard(entries, field, minEpisodes) {
+  return groupByCredit(entries, field)
+    .filter((person) => person.count >= minEpisodes && person.averageImdb !== null)
+    .sort((a, b) => b.averageImdb - a.averageImdb || b.count - a.count || a.name.localeCompare(b.name))
 }

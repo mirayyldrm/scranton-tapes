@@ -92,5 +92,5 @@ export const NAV_LINKS = [
 /** localStorage keys for user preferences (separate from the API cache). */
 export const STORAGE_KEYS = {
   halloween: 'scranton:pref:halloween',
-  olympicsBest: 'scranton:pref:olympics-best',
+  olympicsScores: 'scranton:pref:olympics-scores',
 }

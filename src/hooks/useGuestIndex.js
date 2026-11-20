@@ -8,7 +8,7 @@ import { useCast, useSeasons } from './useShowData'
  * Downloads the guest cast of every season (one request per season) and builds the guest index.
  * Reports progress while the "tapes" are being reviewed, e.g. { done: 3, total: 9 }.
  *
- * @returns {{ index?: { people: Map, guestsByEpisode: Map }, loading: boolean, error: Error|null,
+ * @returns {{ index?: { people: Map, visitorsByEpisode: Map }, loading: boolean, error: Error|null,
  *            retry: () => void, progress: { done: number, total: number } }}
  */
 export function useGuestIndex() {

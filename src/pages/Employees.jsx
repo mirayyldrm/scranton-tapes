@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import ErrorState from '../components/ui/ErrorState'
 import { FilterChips, SearchInput } from '../components/ui/FormControls'
 import IdBadge from '../components/ui/IdBadge'
+import JelloStapler from '../components/ui/JelloStapler'
 import { EmptyState, LoadMoreButton, ProgressTape } from '../components/ui/ListControls'
 import PageHeader from '../components/ui/PageHeader'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
@@ -79,7 +80,13 @@ export default function Employees() {
         eyebrow="Tape 003 · Personnel"
         title="Employees"
         description={`Staff ID badges for the main cast and every recurring face: anyone the guest-cast records show in ${RECURRING_MIN_EPISODES} or more episodes.`}
-      />
+      >
+        {/* Easter egg: something is suspended in the Jell-O on Dwight's desk */}
+        <div className="mt-4 flex items-center gap-3">
+          <JelloStapler />
+          <p className="font-hand text-xl text-ink-soft">Dwight&apos;s desk. Nothing unusual here.</p>
+        </div>
+      </PageHeader>
 
       <div className="mb-8 grid gap-4 rounded-sm border border-rule bg-paper-dim p-4 md:grid-cols-[2fr_3fr] md:items-end">
         <SearchInput

@@ -7,6 +7,7 @@ import PageHeader from '../components/ui/PageHeader'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
 import TapeCard from '../components/ui/TapeCard'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { useHalloween } from '../hooks/useHalloween'
 import { useListParams } from '../hooks/useListParams'
 import { useEpisodeArchive } from '../hooks/useShowData'
 import { COLLECTIONS, ERAS } from '../utils/constants'
@@ -29,6 +30,30 @@ function EpisodeGridSkeleton() {
   )
 }
 
+/** Featured row of Halloween tapes, shown only in Halloween mode. */
+function HalloweenShelf({ episodes, onShowAll }) {
+  if (episodes.length === 0) return null
+  return (
+    <section aria-labelledby="halloween-shelf" className="mb-8 rounded-md border-2 border-dashed border-corporate p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="halloween-shelf" className="font-hand text-3xl text-corporate">
+          <span aria-hidden="true">🎃 </span>The Halloween tapes
+        </h2>
+        <button type="button" onClick={onShowAll} className="font-mono text-xs uppercase tracking-wider text-corporate underline underline-offset-2">
+          Show only these
+        </button>
+      </div>
+      <ul className={cardGrid}>
+        {episodes.map((episode) => (
+          <li key={episode.id}>
+            <TapeCard episode={episode} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /**
  * Footage Archive: every episode as a cassette card, with search (title + summary),
  * season / era / collection filters, sorting and "Load more". All filters live in the URL.
@@ -38,6 +63,7 @@ export default function Episodes() {
   const { params, setParam, searchText, setSearchText, query, visibleCount, loadMore, clearAll } = useListParams()
   const archive = useEpisodeArchive()
   const { office } = archive
+  const { isHalloween } = useHalloween()
 
   // Read and validate the filters from the URL (unknown values are ignored).
   const season = parsePositiveInt(params.get('season'))
@@ -119,6 +145,14 @@ export default function Episodes() {
           <p className="text-sm text-ink-soft">IMDb ratings are still arriving, so the order may shift a little.</p>
         )}
       </div>
+
+      {/* Halloween mode: the spooky tapes get their own shelf at the top */}
+      {isHalloween && episodes && !collection && (
+        <HalloweenShelf
+          episodes={episodes.filter((episode) => isInCollection(episode, 'halloween'))}
+          onShowAll={() => setParam('collection', 'halloween')}
+        />
+      )}
 
       {archive.loading && <EpisodeGridSkeleton />}
       {archive.error && <ErrorState error={archive.error} onRetry={archive.retry} />}

@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { buttonStyles } from '../../utils/styles'
+import FactTicker from './FactTicker'
 
 /**
  * "Load more" button with a live count ("Showing 24 of 202 tapes").
@@ -22,7 +23,7 @@ export function LoadMoreButton({ shown, total, onLoadMore, noun = 'items' }) {
 }
 
 /**
- * Progress bar styled as a tape counter, e.g. "Reviewing tapes 3/9".
+ * Progress bar styled as a tape counter, e.g. "Reviewing tapes 3/9", with "FACT:" lines below.
  * @param {{ label: string, done: number, total: number }} props
  */
 export function ProgressTape({ label, done, total }) {
@@ -48,6 +49,9 @@ export function ProgressTape({ label, done, total }) {
         className="mt-3 h-2.5 overflow-hidden rounded-full bg-fluorescent"
       >
         <div className="h-full rounded-full bg-corporate transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      </div>
+      <div className="mt-3 [&>p]:mb-0">
+        <FactTicker />
       </div>
     </div>
   )

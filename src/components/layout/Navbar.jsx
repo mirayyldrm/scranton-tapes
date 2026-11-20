@@ -62,7 +62,7 @@ export default function Navbar({ actions }) {
             </span>
           </span>
           <span className="leading-tight">
-            <span className="block font-mono text-sm font-semibold uppercase tracking-[0.18em] text-ink group-hover:text-corporate">
+            <span className="block whitespace-nowrap font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-ink group-hover:text-corporate sm:text-sm sm:tracking-[0.18em]">
               The Scranton Tapes
             </span>
             <span className="hidden text-xs text-ink-soft sm:block">Dunder Mifflin · Scranton Branch archive</span>

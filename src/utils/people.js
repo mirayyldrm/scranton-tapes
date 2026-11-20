@@ -19,13 +19,13 @@ function mostFrequent(names) {
 /**
  * @param {Array<Array<{ episode: object, guests: object[] }>>} seasons output of getSeasonGuestCast per season
  * @param {Set<number>} mainCastIds person ids of the main cast
- * @returns {{ people: Map<number, object>, guestsByEpisode: Map<number, number> }}
+ * @returns {{ people: Map<number, object>, visitorsByEpisode: Map<number, number> }}
  *   people: personId -> { person, character, characterImage, characters, episodes, firstEpisode, isMainCast }
- *   guestsByEpisode: episodeId -> number of distinct guest people
+ *   visitorsByEpisode: episodeId -> number of distinct visitors (guests who are not main cast)
  */
 export function buildGuestIndex(seasons, mainCastIds = new Set()) {
   const raw = new Map()
-  const guestsByEpisode = new Map()
+  const visitorsByEpisode = new Map()
 
   for (const season of seasons) {
     for (const { episode, guests } of season) {
@@ -41,7 +41,7 @@ export function buildGuestIndex(seasons, mainCastIds = new Set()) {
           record.episodes.push(episode)
         }
       }
-      guestsByEpisode.set(episode.id, seenInEpisode.size)
+      visitorsByEpisode.set(episode.id, [...seenInEpisode].filter((id) => !mainCastIds.has(id)).length)
     }
   }
 
@@ -58,7 +58,7 @@ export function buildGuestIndex(seasons, mainCastIds = new Set()) {
       isMainCast: mainCastIds.has(id),
     })
   }
-  return { people, guestsByEpisode }
+  return { people, visitorsByEpisode }
 }
 
 /** Non-main-cast people sorted by number of appearances (most first). */
@@ -71,4 +71,40 @@ export function visitorsFrom(guestIndex) {
 /** Visitors who came back often enough to count as recurring characters. */
 export function recurringFrom(guestIndex, minEpisodes = RECURRING_MIN_EPISODES) {
   return visitorsFrom(guestIndex).filter((entry) => entry.episodes.length >= minEpisodes)
+}
+
+/** Loose name key: "B. J. Novak" and "B.J. Novak" both become "bjnovak". */
+function nameKey(name) {
+  return String(name ?? '')
+    .normalize('NFKD')
+    .replace(/[^a-zA-Z]/g, '')
+    .toLowerCase()
+}
+
+/**
+ * Finds a TVMaze person id for a writer/director name (many Office writers also act in it,
+ * e.g. Mindy Kaling or B. J. Novak). Returns null when the name is not in the archive.
+ * @param {string} name
+ * @param {object[]} cast main-cast credits
+ * @param {{ people: Map }} [guestIndex]
+ */
+export function findPersonIdByName(name, cast = [], guestIndex) {
+  const key = nameKey(name)
+  const castMatch = cast.find((credit) => nameKey(credit.person.name) === key)
+  if (castMatch) return castMatch.person.id
+  for (const entry of guestIndex?.people.values() ?? []) {
+    if (nameKey(entry.person.name) === key) return entry.person.id
+  }
+  return null
+}
+
+/**
+ * Link for a writer/director from groupByCredit(): their personnel file if they also appear
+ * in the archive, otherwise their highest-rated episode.
+ */
+export function crewLink(crewMember, cast, guestIndex) {
+  const personId = findPersonIdByName(crewMember.name, cast, guestIndex)
+  if (personId) return `/people/${personId}`
+  const best = [...crewMember.entries].sort((a, b) => b.imdbRating - a.imdbRating || b.totalVotes - a.totalVotes)[0]
+  return `/episodes/${best.episodes[0].id}`
 }

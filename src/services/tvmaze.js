@@ -6,7 +6,7 @@
  */
 import { CACHE_TTL, REQUEST_SETTINGS, SHOW_ID, TVMAZE_BASE_URL } from '../utils/constants'
 import { htmlToText } from '../utils/html'
-import { cachedRequest } from './cache'
+import { cachedRequest, peekCache } from './cache'
 import { fetchJson } from './http'
 import { createRequestQueue } from './requestQueue'
 
@@ -167,3 +167,15 @@ export const getPersonCredits = (id, options) =>
     (list) => list.filter((credit) => credit._embedded?.show).map((credit) => toShowSummary(credit._embedded.show)),
     options,
   )
+
+/**
+ * Show-wide lists that are already cached, read synchronously without any request.
+ * Missing entries are undefined. Used for "FACT:" messages with real numbers.
+ */
+export function peekShowData() {
+  return {
+    episodes: peekCache(`tvmaze:/shows/${SHOW_ID}/episodes`),
+    cast: peekCache(`tvmaze:/shows/${SHOW_ID}/cast`),
+    seasons: peekCache(`tvmaze:/shows/${SHOW_ID}/seasons`),
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useHalloween } from '../../hooks/useHalloween'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatTimecode } from '../../utils/format'
+import HalloweenDecorations from './HalloweenDecorations'
 
 const FPS = 24
 
@@ -48,8 +49,9 @@ export default function ViewfinderOverlay({ children }) {
       {/* Film grain (static when reduced motion is on) */}
       <div className="film-grain absolute -inset-[10%] opacity-[0.06] motion-safe:animate-grain" />
 
-      {/* Halloween: the viewfinder glows red */}
+      {/* Halloween: the viewfinder glows red and the corners collect cobwebs */}
       {isHalloween && <div className="absolute inset-0 shadow-[inset_0_0_140px_rgba(255,59,31,0.28)]" />}
+      {isHalloween && <HalloweenDecorations />}
 
       {/* Corner brackets */}
       <span className={`${cornerBase} left-2 top-2 border-l-2 border-t-2 sm:left-3 sm:top-3`} />
