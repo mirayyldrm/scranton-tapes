@@ -91,6 +91,9 @@ export const NAV_LINKS = [
 
 /** localStorage keys for user preferences (separate from the API cache). */
 export const STORAGE_KEYS = {
-  halloween: 'scranton:pref:halloween',
+  theme: 'scranton:pref:theme',
+  /** Boolean Halloween switch from before the theme system; migrated once, then removed. */
+  legacyHalloween: 'scranton:pref:halloween',
+  visits: 'scranton:pref:visits',
   olympicsScores: 'scranton:pref:olympics-scores',
 }

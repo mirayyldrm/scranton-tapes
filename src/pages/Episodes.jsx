@@ -7,7 +7,7 @@ import PageHeader from '../components/ui/PageHeader'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
 import TapeCard from '../components/ui/TapeCard'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useHalloween } from '../hooks/useHalloween'
+import { useTheme } from '../hooks/useTheme'
 import { useListParams } from '../hooks/useListParams'
 import { useEpisodeArchive } from '../hooks/useShowData'
 import { COLLECTIONS, ERAS } from '../utils/constants'
@@ -63,7 +63,7 @@ export default function Episodes() {
   const { params, setParam, searchText, setSearchText, query, visibleCount, loadMore, clearAll } = useListParams()
   const archive = useEpisodeArchive()
   const { office } = archive
-  const { isHalloween } = useHalloween()
+  const { isHalloween } = useTheme()
 
   // Read and validate the filters from the URL (unknown values are ignored).
   const season = parsePositiveInt(params.get('season'))

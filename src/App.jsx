@@ -1,6 +1,5 @@
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import HalloweenProvider from './components/layout/HalloweenProvider'
 import Layout from './components/layout/Layout'
 import Dundies from './pages/Dundies'
 import Employees from './pages/Employees'
@@ -47,9 +46,5 @@ const router = createBrowserRouter([
 ])
 
 export default function App() {
-  return (
-    <HalloweenProvider>
-      <RouterProvider router={router} />
-    </HalloweenProvider>
-  )
+  return <RouterProvider router={router} />
 }

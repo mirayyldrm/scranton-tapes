@@ -1,14 +1,19 @@
 import { Link } from 'react-router'
+import { useTheme } from '../../hooks/useTheme'
 import { SHOW_ID } from '../../utils/constants'
 import { textLinkStyles } from '../../utils/styles'
+import { InfinityFooterBand } from './InfinityChrome'
 
 /**
  * Site footer with the required data attributions:
  * TVMaze data is CC BY-SA licensed, and The Office API gets a thank-you link.
+ * Infinity mode adds its under-construction band and visitor counter on top.
  */
 export default function Footer() {
+  const { isInfinity } = useTheme()
   return (
     <footer className="mt-16 border-t border-rule bg-paper-dim">
+      {isInfinity && <InfinityFooterBand />}
       <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 pt-10 text-sm text-ink-soft sm:px-6 md:grid-cols-3">
         <section aria-labelledby="footer-archive">
           <h2 id="footer-archive" className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-ink">

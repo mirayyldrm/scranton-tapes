@@ -67,10 +67,10 @@ export function FilterChips({ label, value, onChange, options }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-full border px-3 py-1 font-mono text-xs font-medium uppercase tracking-wide transition-colors ${
+            className={`rounded-full border px-3 py-1 font-mono text-xs font-medium uppercase tracking-wide transition-colors infinity:bevel infinity:font-sans infinity:normal-case infinity:tracking-normal ${
               active
                 ? 'border-corporate bg-corporate text-on-corporate'
-                : 'border-rule bg-paper text-ink-soft hover:border-corporate hover:text-ink'
+                : 'border-rule bg-paper text-ink-soft hover:border-corporate hover:text-ink infinity:bg-[#d4d0c8] infinity:text-[#111111]'
             }`}
           >
             {option.emoji && <span aria-hidden="true">{option.emoji} </span>}

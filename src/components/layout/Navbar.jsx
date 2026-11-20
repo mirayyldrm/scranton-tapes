@@ -1,40 +1,60 @@
 import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
-import { useHalloween } from '../../hooks/useHalloween'
+import { useTheme } from '../../hooks/useTheme'
 import { NAV_LINKS } from '../../utils/constants'
+import { infinityToggleStyles } from '../../utils/styles'
 
 const linkBase =
-  'rounded-sm px-2.5 py-1.5 font-mono text-[13px] font-medium uppercase tracking-wide transition-colors'
+  'rounded-sm px-2.5 py-1.5 font-mono text-[13px] font-medium uppercase tracking-wide transition-colors infinity:font-sans infinity:text-sm infinity:normal-case infinity:tracking-normal'
 
 function navLinkClass({ isActive }) {
   return isActive
     ? `${linkBase} bg-corporate text-on-corporate`
-    : `${linkBase} text-ink-soft hover:bg-fluorescent hover:text-ink`
+    : `${linkBase} text-ink-soft hover:bg-fluorescent hover:text-ink infinity:text-[#0000cc] infinity:underline infinity:underline-offset-2`
 }
 
-/** Toggle for Halloween mode. aria-pressed tells screen readers whether it is on. */
-function HalloweenToggle() {
-  const { isHalloween, toggleHalloween } = useHalloween()
+const THEME_BUTTONS = [
+  { theme: 'halloween', icon: '🎃', label: 'Halloween mode' },
+  { theme: 'infinity', icon: '∞', label: 'Dunder Mifflin Infinity mode' },
+]
+
+/**
+ * The theme switches. Themes exclude each other: turning one on turns the other off,
+ * pressing the active one returns to the office look. aria-pressed tells screen readers
+ * which one is on.
+ */
+function ThemeToggles({ className = '' }) {
+  const { theme, toggleTheme } = useTheme()
   return (
-    <button
-      type="button"
-      onClick={toggleHalloween}
-      aria-pressed={isHalloween}
-      aria-label="Halloween mode"
-      title={isHalloween ? 'Turn off Halloween mode' : 'Turn on Halloween mode'}
-      className={`grid h-9 w-9 place-items-center rounded-full border text-lg transition ${
-        isHalloween ? 'border-corporate bg-corporate/20' : 'border-rule hover:bg-fluorescent'
-      }`}
-    >
-      <span aria-hidden="true">🎃</span>
-    </button>
+    <div role="group" aria-label="Site theme" className={`items-center gap-2 ${className}`}>
+      {THEME_BUTTONS.map((button) => {
+        const active = theme === button.theme
+        return (
+          <button
+            key={button.theme}
+            type="button"
+            onClick={() => toggleTheme(button.theme)}
+            aria-pressed={active}
+            aria-label={button.label}
+            title={active ? `Turn off ${button.label}` : `Turn on ${button.label}`}
+            className={`grid h-9 w-9 place-items-center rounded-full border text-lg font-bold leading-none transition ${
+              active ? 'border-corporate bg-corporate/20' : 'border-rule hover:bg-fluorescent'
+            } ${infinityToggleStyles}`}
+          >
+            <span aria-hidden="true">{button.icon}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
 /**
  * Top navigation bar. Shows every section inline from 1280px; below that the links move
  * into a toggleable menu. The menu closes on navigation and on Escape.
- * `actions` lets the Layout add extra buttons (e.g. WUPHF) next to the Halloween toggle.
+ * `actions` lets the Layout add extra buttons (e.g. WUPHF) next to the theme toggles.
+ * On phones (below 640px) the theme toggles move into the menu's "Office tricks" row,
+ * so the bar never needs to scroll sideways.
  */
 export default function Navbar({ actions }) {
   const { pathname } = useLocation()
@@ -81,11 +101,11 @@ export default function Navbar({ actions }) {
 
         <div className="flex items-center gap-2">
           {actions}
-          <HalloweenToggle />
+          <ThemeToggles className="hidden sm:flex" />
           <button
             ref={menuButtonRef}
             type="button"
-            className="grid h-9 w-9 place-items-center rounded-sm border border-rule xl:hidden"
+            className={`grid h-9 w-9 place-items-center rounded-sm border border-rule xl:hidden ${infinityToggleStyles}`}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
@@ -115,6 +135,10 @@ export default function Navbar({ actions }) {
               </li>
             ))}
           </ul>
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 border-t border-dashed border-rule px-4 py-3 sm:hidden">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">Office tricks</span>
+            <ThemeToggles className="flex" />
+          </div>
         </div>
       )}
     </header>

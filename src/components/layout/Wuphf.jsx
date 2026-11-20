@@ -9,7 +9,7 @@ export function WuphfButton({ onWuphf }) {
       type="button"
       onClick={onWuphf}
       title="Send a WUPHF to everyone, everywhere"
-      className="rounded-sm border border-rule px-2 py-1.5 font-mono text-xs font-bold tracking-wider text-rec hover:bg-fluorescent sm:px-2.5"
+      className="rounded-sm border border-rule px-2 py-1.5 font-mono text-xs font-bold tracking-wider text-rec hover:bg-fluorescent sm:px-2.5 infinity:bevel infinity:bg-[#d4d0c8]"
     >
       WUPHF!
     </button>

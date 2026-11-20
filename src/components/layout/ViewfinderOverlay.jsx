@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useHalloween } from '../../hooks/useHalloween'
+import { useTheme } from '../../hooks/useTheme'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { formatTimecode } from '../../utils/format'
 import HalloweenDecorations from './HalloweenDecorations'
@@ -42,7 +42,7 @@ const cornerBase = 'absolute h-7 w-7 border-viewfinder/60 sm:h-10 sm:w-10'
  * so it never blocks clicks, text selection or screen readers.
  */
 export default function ViewfinderOverlay({ children }) {
-  const { isHalloween } = useHalloween()
+  const { isHalloween } = useTheme()
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
