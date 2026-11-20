@@ -61,3 +61,13 @@ export function formatTimecode(totalFrames, fps = 24) {
 export function pluralize(count, singular, plural = `${singular}s`) {
   return `${formatNumber(count)} ${count === 1 ? singular : plural}`
 }
+
+/** "Pam Beesly" -> "PB" (used when a person has no photo). */
+export function initialsOf(name) {
+  return String(name ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join('')
+}

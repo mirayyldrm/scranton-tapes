@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { buttonStyles } from '../../utils/styles'
 
 const STRIP_COUNT = 14
 
@@ -44,13 +45,13 @@ export default function ShreddedNotice({
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           to="/"
-          className="rounded-sm bg-corporate px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-on-corporate hover:bg-corporate-deep"
+          className={buttonStyles.primary}
         >
           Back to reception
         </Link>
         <Link
           to="/episodes"
-          className="rounded-sm border border-ink px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-ink hover:bg-fluorescent"
+          className={buttonStyles.secondary}
         >
           Footage archive
         </Link>

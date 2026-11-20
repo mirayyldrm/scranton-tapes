@@ -1,31 +1,31 @@
+import { useEffect } from 'react'
 import ErrorState from '../components/ui/ErrorState'
+import FloorPlan from '../components/ui/FloorPlan'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
+import TalkingHead from '../components/ui/TalkingHead'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
-import { useFetch } from '../hooks/useFetch'
-import { getShow } from '../services/tvmaze'
-import { formatDate, formatRating } from '../utils/format'
+import { useEpisodes, useSeasons, useShow } from '../hooks/useShowData'
+import { startOfficePrefetch } from '../services/officeSeasonStore'
+import { formatDate, formatRating, pluralize } from '../utils/format'
+import { sectionTitleStyles } from '../utils/styles'
 
 /** Splits plain text into paragraphs (htmlToText separates paragraphs with a blank line). */
-function Paragraphs({ text, className = '' }) {
+function Paragraphs({ text }) {
   return text
     .split('\n\n')
     .filter(Boolean)
-    .map((paragraph, index) => (
-      <p key={index} className={className}>
-        {paragraph}
-      </p>
-    ))
+    .map((paragraph, index) => <p key={index}>{paragraph}</p>)
 }
 
 /** The show's "case file": poster, key facts and the TVMaze summary. */
-function ShowCaseFile({ show }) {
+function ShowCaseFile({ show, episodeCount }) {
   const facts = [
     ['Premiered', formatDate(show.premiered)],
     ['Final episode', formatDate(show.ended)],
     ['Network', show.network ?? 'Unknown'],
     ['Genre', show.genres.join(', ') || 'Unknown'],
     ['TVMaze rating', `${formatRating(show.rating)} / 10`],
-    ['Status', show.status],
+    ['Archive size', episodeCount ? pluralize(episodeCount, 'episode') : '…'],
   ]
 
   return (
@@ -74,14 +74,25 @@ function CaseFileSkeleton() {
   )
 }
 
-/** Home page: short introduction to the universe and the show's case file from TVMaze. */
+/**
+ * Home page: introduction to the universe, the office floor plan (main navigation),
+ * a random talking-head quote and the show's case file.
+ * Once the TVMaze data is in, it starts warming the IMDb cache in the background.
+ */
 export default function Home() {
   useDocumentTitle()
-  const { data: show, loading, error, retry } = useFetch('show', ({ signal }) => getShow({ signal }))
+  const show = useShow()
+  const episodes = useEpisodes()
+  const seasons = useSeasons()
+
+  const homeReady = Boolean(show.data && episodes.data)
+  useEffect(() => {
+    if (homeReady) startOfficePrefetch()
+  }, [homeReady])
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <section className="mb-10 max-w-3xl">
+    <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6">
+      <section className="max-w-3xl">
         <p className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-corporate">
           Tape 001 · Orientation
         </p>
@@ -89,14 +100,29 @@ export default function Home() {
         <p className="mt-4 text-lg leading-relaxed text-ink-soft">
           For nine years a documentary crew followed the employees of Dunder Mifflin Paper Company in Scranton,
           Pennsylvania. This is their footage archive: every episode, every employee, every visitor who signed the
-          guest book, and the numbers behind it all.
+          guest book, and the numbers behind it all. Pick a room to start the tour.
         </p>
       </section>
 
-      <section aria-label="Show case file">
-        {loading && <CaseFileSkeleton />}
-        {error && <ErrorState error={error} onRetry={retry} />}
-        {show && <ShowCaseFile show={show} />}
+      <section aria-labelledby="floor-plan-title">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="floor-plan-title" className={sectionTitleStyles}>
+            Floor plan · Scranton branch
+          </h2>
+          <p className="font-mono text-xs text-ink-soft">Each room opens a section of the archive.</p>
+        </div>
+        <FloorPlan episodes={episodes.data} seasonCount={seasons.data?.length} />
+      </section>
+
+      <TalkingHead />
+
+      <section aria-labelledby="case-file-title">
+        <h2 id="case-file-title" className={`mb-3 ${sectionTitleStyles}`}>
+          The show
+        </h2>
+        {show.loading && <CaseFileSkeleton />}
+        {show.error && <ErrorState error={show.error} onRetry={show.retry} />}
+        {show.data && <ShowCaseFile show={show.data} episodeCount={episodes.data?.length} />}
       </section>
     </div>
   )

@@ -1,3 +1,5 @@
+import { buttonStyles } from '../../utils/styles'
+
 /**
  * Shown when a request fails. Always says "Failed to load data" (clear), explains why
  * (the ApiError message), adds a little office humour, and offers a Retry button.
@@ -21,7 +23,7 @@ export default function ErrorState({ error, onRetry, title = 'Failed to load dat
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 rounded-sm bg-corporate px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-on-corporate hover:bg-corporate-deep"
+          className={`mt-4 ${buttonStyles.primary}`}
         >
           <span aria-hidden="true">↻</span> Retry
         </button>

@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from 'react-router'
 import { useHalloween } from '../../hooks/useHalloween'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import OfficeSyncIndicator from './OfficeSyncIndicator'
 import PageTransition from './PageTransition'
 import ViewfinderOverlay from './ViewfinderOverlay'
 
@@ -30,7 +31,9 @@ export default function Layout() {
       </main>
 
       <Footer />
-      <ViewfinderOverlay />
+      <ViewfinderOverlay>
+        <OfficeSyncIndicator />
+      </ViewfinderOverlay>
       <ScrollRestoration />
     </div>
   )

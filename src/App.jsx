@@ -3,6 +3,8 @@ import { RouterProvider } from 'react-router/dom'
 import HalloweenProvider from './components/layout/HalloweenProvider'
 import Layout from './components/layout/Layout'
 import ComingSoon from './components/ui/ComingSoon'
+import EpisodeDetail from './pages/EpisodeDetail'
+import Episodes from './pages/Episodes'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import RouteError from './pages/RouteError'
@@ -21,8 +23,8 @@ const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
-          { path: 'episodes', element: <ComingSoon title="Footage Archive" eyebrow="Tape 002 · Listing" /> },
-          { path: 'episodes/:id', element: <ComingSoon title="Episode" eyebrow="Tape 002 · Detail" /> },
+          { path: 'episodes', element: <Episodes /> },
+          { path: 'episodes/:id', element: <EpisodeDetail /> },
           { path: 'employees', element: <ComingSoon title="Employees" eyebrow="Tape 003 · Listing" /> },
           { path: 'people/:id', element: <ComingSoon title="Personnel file" eyebrow="Tape 003 · Detail" /> },
           { path: 'seasons', element: <ComingSoon title="Fiscal Years" eyebrow="Tape 004 · Listing" /> },

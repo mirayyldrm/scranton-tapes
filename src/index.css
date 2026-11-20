@@ -20,6 +20,7 @@
   --color-on-corporate: #ffffff;
   --color-blueprint: #17345e;
   --color-blueprint-line: #8fb3e6;
+  --color-blueprint-ink: #eaf2ff;
   --color-ink: #1d232b;
   --color-ink-soft: #525a64;
   --color-rec: #d6312b;
@@ -104,6 +105,7 @@
   --color-on-corporate: #17111f;
   --color-blueprint: #1e1030;
   --color-blueprint-line: #ff9d4d;
+  --color-blueprint-ink: #ffe8d1;
   --color-ink: #f6ecdd;
   --color-ink-soft: #c9b6d6;
   --color-rec: #ff3b1f;
@@ -164,6 +166,44 @@
   .film-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 160px 160px;
+  }
+
+  /*
+   * Home page floor plan. Phones: one column in reading order. Tablets: two columns.
+   * Desktop: rooms placed like a blueprint with named grid areas (data-area on each room).
+   */
+  .floor-plan {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (width >= 40rem) {
+    .floor-plan {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .floor-plan > [data-area='warehouse'] {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .floor-plan {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-areas:
+        'michael michael conference conference break break'
+        'reception bullpen bullpen bullpen annex annex'
+        'records bullpen bullpen bullpen annex annex'
+        'warehouse warehouse warehouse warehouse warehouse warehouse';
+    }
+    .floor-plan > [data-area='michael'] { grid-area: michael; }
+    .floor-plan > [data-area='conference'] { grid-area: conference; }
+    .floor-plan > [data-area='break'] { grid-area: break; }
+    .floor-plan > [data-area='reception'] { grid-area: reception; }
+    .floor-plan > [data-area='bullpen'] { grid-area: bullpen; }
+    .floor-plan > [data-area='annex'] { grid-area: annex; }
+    .floor-plan > [data-area='records'] { grid-area: records; }
+    .floor-plan > [data-area='warehouse'] { grid-area: warehouse; }
   }
 }
 

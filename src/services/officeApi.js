@@ -59,9 +59,18 @@ function toOfficeEpisode(raw) {
 
 /* ---------- Public API ---------- */
 
-/** A random quote. Bypasses the HTTP cache (the API sends max-age=60) so "New take" really changes. */
-export function getRandomQuote({ signal } = {}) {
-  return officeFetch('/quote/random', signal, { cache: 'no-store' }).then(toQuote)
+/**
+ * A random quote. `draw` numbers the request ("take 1", "take 2"…): each draw is cached in
+ * memory for this page load only, so StrictMode's double effect or a remount reuses the same
+ * quote instead of spending another rate-limited request, while a new draw gets a new quote.
+ * The fetch bypasses the HTTP cache (the API sends max-age=60), otherwise every draw would repeat.
+ */
+export function getRandomQuote({ signal, draw = 1 } = {}) {
+  return cachedRequest(
+    `office:/quote/random#${draw}`,
+    (shared) => officeFetch('/quote/random', shared, { cache: 'no-store' }).then(toQuote),
+    { ttl: CACHE_TTL.officeQuote, storage: 'memory', signal },
+  )
 }
 
 export function getQuote(id, { signal } = {}) {

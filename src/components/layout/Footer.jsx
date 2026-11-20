@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { SHOW_ID } from '../../utils/constants'
-
-const externalLink = 'font-medium text-corporate underline decoration-rule underline-offset-2 hover:decoration-corporate'
+import { textLinkStyles } from '../../utils/styles'
 
 /**
  * Site footer with the required data attributions:
@@ -20,7 +19,7 @@ export default function Footer() {
             archive from Dunder Mifflin Paper Company, Scranton branch.
           </p>
           <p className="mt-3">
-            <Link to="/episodes" className={externalLink}>
+            <Link to="/episodes" className={textLinkStyles}>
               Browse the footage
             </Link>
           </p>
@@ -33,18 +32,18 @@ export default function Footer() {
           <ul className="mt-3 space-y-2">
             <li>
               Show, episode and people data from{' '}
-              <a href={`https://www.tvmaze.com/shows/${SHOW_ID}/the-office`} className={externalLink} target="_blank" rel="noreferrer">
+              <a href={`https://www.tvmaze.com/shows/${SHOW_ID}/the-office`} className={textLinkStyles} target="_blank" rel="noreferrer">
                 TVMaze
               </a>
               , licensed under{' '}
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/" className={externalLink} target="_blank" rel="noreferrer">
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" className={textLinkStyles} target="_blank" rel="noreferrer">
                 CC BY-SA 4.0
               </a>
               .
             </li>
             <li>
               Quotes, IMDb ratings and episode credits: thank you,{' '}
-              <a href="https://officeapi.akashrajpurohit.com" className={externalLink} target="_blank" rel="noreferrer">
+              <a href="https://officeapi.akashrajpurohit.com" className={textLinkStyles} target="_blank" rel="noreferrer">
                 The Office API
               </a>{' '}
               by Akash Rajpurohit.

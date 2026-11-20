@@ -17,7 +17,9 @@ const memory = new Map()
 /** key -> { promise, controller, subscribers, abortTimer } */
 const inFlight = new Map()
 
+/** 'memory' keeps a value only for the current page load (no Web Storage). */
 function getStorage(kind) {
+  if (kind === 'memory') return null
   try {
     return kind === 'local' ? window.localStorage : window.sessionStorage
   } catch {
@@ -126,7 +128,7 @@ function unsubscribe(key, entry) {
  * @param {(signal: AbortSignal) => Promise<any>} loader  performs the actual request
  * @param {object} options
  * @param {number} options.ttl                 lifetime in milliseconds
- * @param {'session'|'local'} [options.storage] where to persist the value
+ * @param {'session'|'local'|'memory'} [options.storage] where to persist the value
  * @param {AbortSignal} [options.signal]       this caller's cancellation signal
  */
 export function cachedRequest(key, loader, { ttl, storage = 'session', signal } = {}) {

@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouteError } from 'react-router'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { buttonStyles } from '../utils/styles'
 
 /**
  * Router error boundary: shown inside the Layout if a page crashes while rendering,
@@ -26,11 +27,11 @@ export default function RouteError() {
         <button
           type="button"
           onClick={() => navigate(0)}
-          className="rounded-sm bg-corporate px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide text-on-corporate hover:bg-corporate-deep"
+          className={buttonStyles.primary}
         >
           Rewind (reload)
         </button>
-        <Link to="/" className="rounded-sm border border-ink px-4 py-2 font-mono text-sm font-semibold uppercase tracking-wide">
+        <Link to="/" className={buttonStyles.secondary}>
           Back to reception
         </Link>
       </div>
