@@ -1,16 +1,23 @@
-# React + Vite
+# The Scranton Tapes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An unofficial wiki for **The Office (US)**, presented as the documentary crew's footage archive
+from Dunder Mifflin Paper Company, Scranton branch. Built with React, React Router and Tailwind CSS
+for the SE 3355 Web Programming midterm project.
 
-Currently, two official plugins are available:
+> Work in progress: the full README (features, architecture, requirement table) arrives in the final phase.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
 
-## React Compiler
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run lint
+npm run build
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Data sources
 
-## Expanding the ESLint configuration
+- [TVMaze API](https://www.tvmaze.com/api): show, episodes, seasons, cast and guest cast (CC BY-SA 4.0)
+- [The Office API](https://officeapi.akashrajpurohit.com): quotes, IMDb ratings, directors and writers
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Made by Miray Yıldırım.
