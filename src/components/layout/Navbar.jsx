@@ -51,10 +51,10 @@ export default function Navbar({ actions }) {
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-paper-dim/95 backdrop-blur supports-[backdrop-filter]:bg-paper-dim/85">
       <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
-        <Link to="/" className="group mr-auto flex items-center gap-2.5 rounded-sm">
+        <Link to="/" className="group mr-auto flex min-w-0 items-center gap-2.5 rounded-sm">
           <span
             aria-hidden="true"
-            className="grid h-8 w-11 place-items-center rounded-[3px] bg-ink font-mono text-[10px] font-semibold tracking-wider text-paper"
+            className="grid h-8 w-10 shrink-0 place-items-center rounded-[3px] bg-ink font-mono text-[10px] font-semibold tracking-wider text-paper sm:w-11"
           >
             <span className="flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-rec" />
@@ -62,7 +62,7 @@ export default function Navbar({ actions }) {
             </span>
           </span>
           <span className="leading-tight">
-            <span className="block whitespace-nowrap font-mono text-[13px] font-semibold uppercase tracking-[0.08em] text-ink group-hover:text-corporate sm:text-sm sm:tracking-[0.18em]">
+            <span className="block font-mono text-[13px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink group-hover:text-corporate sm:whitespace-nowrap sm:text-sm sm:tracking-[0.18em]">
               The Scranton Tapes
             </span>
             <span className="hidden text-xs text-ink-soft sm:block">Dunder Mifflin · Scranton Branch archive</span>
