@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useWatched } from '../../hooks/useWatched'
 import { COLLECTIONS } from '../../utils/constants'
 import { isInCollection } from '../../utils/filters'
 import { episodeCode, formatDate } from '../../utils/format'
@@ -7,12 +8,13 @@ import RatingBadge from './RatingBadge'
 
 /**
  * Episode card styled as a labelled VHS cassette: the still frame is the tape window,
- * the title is hand-written on the label, ratings sit underneath.
+ * the title is hand-written on the label, ratings sit underneath. Watched tapes get a stamp.
  * @param {{ episode: object }} props merged episode (TVMaze + optional `office`)
  */
 export default function TapeCard({ episode }) {
   const code = episodeCode(episode.season, episode.number)
   const collections = Object.entries(COLLECTIONS).filter(([id]) => isInCollection(episode, id))
+  const watched = useWatched().isWatched(episode.id)
 
   return (
     <Link
@@ -30,6 +32,11 @@ export default function TapeCard({ episode }) {
         <span className="absolute left-2 top-2 rounded-sm bg-ink/85 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-paper">
           {code}
         </span>
+        {watched && (
+          <span className="absolute bottom-2 left-2 rounded-sm bg-corporate px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-on-corporate">
+            <span aria-hidden="true">✓ </span>Watched
+          </span>
+        )}
         {collections.length > 0 && (
           <span className="absolute right-2 top-2 flex gap-1 rounded-sm bg-paper/90 px-1.5 py-0.5 text-sm">
             {collections.map(([id, collection]) => (

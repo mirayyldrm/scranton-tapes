@@ -50,6 +50,15 @@ export function SelectField({ id, label, value, onChange, options }) {
   )
 }
 
+/** Pill styling shared by the single- and multi-select chip rows. */
+function chipClass(active) {
+  return `rounded-full border px-3 py-1 font-mono text-xs font-medium uppercase tracking-wide transition-colors infinity:bevel infinity:font-sans infinity:normal-case infinity:tracking-normal ${
+    active
+      ? 'border-corporate bg-corporate text-on-corporate'
+      : 'border-rule bg-paper text-ink-soft hover:border-corporate hover:text-ink infinity:bg-[#d4d0c8] infinity:text-[#111111]'
+  }`
+}
+
 /**
  * Row of toggle chips where one option is active (like radio buttons).
  * Each chip is a button with aria-pressed, grouped under an accessible label.
@@ -67,11 +76,7 @@ export function FilterChips({ label, value, onChange, options }) {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-full border px-3 py-1 font-mono text-xs font-medium uppercase tracking-wide transition-colors infinity:bevel infinity:font-sans infinity:normal-case infinity:tracking-normal ${
-              active
-                ? 'border-corporate bg-corporate text-on-corporate'
-                : 'border-rule bg-paper text-ink-soft hover:border-corporate hover:text-ink infinity:bg-[#d4d0c8] infinity:text-[#111111]'
-            }`}
+            className={chipClass(active)}
           >
             {option.emoji && <span aria-hidden="true">{option.emoji} </span>}
             {option.label}
@@ -79,6 +84,35 @@ export function FilterChips({ label, value, onChange, options }) {
           </button>
         )
       })}
+    </div>
+  )
+}
+
+/**
+ * Row of toggle chips where any number of options can be on (like checkboxes), plus an
+ * "all" chip that clears the selection. Nothing selected means "all".
+ * @param {{ label: string, allLabel: string, values: string[], onChange: (values: string[]) => void,
+ *           options: Array<{ value: string, label: string }> }} props
+ */
+export function MultiFilterChips({ label, allLabel, values, onChange, options }) {
+  const toggle = (value) => onChange(values.includes(value) ? values.filter((item) => item !== value) : [...values, value])
+
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      <button type="button" aria-pressed={values.length === 0} onClick={() => onChange([])} className={chipClass(values.length === 0)}>
+        {allLabel}
+      </button>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={values.includes(option.value)}
+          onClick={() => toggle(option.value)}
+          className={chipClass(values.includes(option.value))}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   )
 }

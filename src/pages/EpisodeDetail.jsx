@@ -4,6 +4,7 @@ import OfficeStatusNote from '../components/ui/OfficeStatusNote'
 import Photo from '../components/ui/Photo'
 import RatingBadge from '../components/ui/RatingBadge'
 import ShreddedNotice from '../components/ui/ShreddedNotice'
+import WatchedToggle from '../components/ui/WatchedToggle'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFetch } from '../hooks/useFetch'
@@ -215,6 +216,9 @@ export default function EpisodeDetail() {
               <div className="mt-4 flex flex-wrap gap-2">
                 <RatingBadge size="lg" source="TVMaze" value={episode.rating} />
                 <RatingBadge size="lg" source="IMDb" value={office?.imdbRating} votes={office?.totalVotes} />
+              </div>
+              <div className="mt-4">
+                <WatchedToggle episodeId={episode.id} />
               </div>
               {office?.combined && (
                 <p className="mt-2 text-xs text-ink-soft">

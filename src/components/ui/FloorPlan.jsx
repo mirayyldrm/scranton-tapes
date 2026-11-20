@@ -8,10 +8,13 @@ function findEpisode(episodes, filmedHere) {
   return episodes.find((episode) => episode.season === filmedHere.season && episode.number === filmedHere.number) ?? null
 }
 
+const noteLinkClass =
+  'relative z-10 self-start rounded-sm border border-dashed border-blueprint-line/60 px-2 py-0.5 font-mono text-[11px] text-blueprint-ink hover:bg-blueprint-line/20'
+
 /**
  * One room: the whole card is a link to a site section (stretched link), and the small
- * "Filmed here" note is a separate link to an episode. The note sits above the stretched
- * link (z-10), so the two links are siblings rather than invalid nested <a> elements.
+ * "Filmed here" note (and an optional extra link) are separate links. They sit above the
+ * stretched link (z-10), so the links are siblings rather than invalid nested <a> elements.
  */
 function Room({ room, episode, note }) {
   return (
@@ -28,13 +31,20 @@ function Room({ room, episode, note }) {
           {room.name}
         </Link>
       </div>
-      {episode && (
-        <Link
-          to={`/episodes/${episode.id}`}
-          className="relative z-10 self-start rounded-sm border border-dashed border-blueprint-line/60 px-2 py-0.5 font-mono text-[11px] text-blueprint-ink hover:bg-blueprint-line/20"
-        >
-          <span aria-hidden="true">🎬 </span>Filmed here: {episode.name}
-        </Link>
+      {(episode || room.extraLink) && (
+        <div className="flex flex-wrap gap-2">
+          {episode && (
+            <Link to={`/episodes/${episode.id}`} className={noteLinkClass}>
+              <span aria-hidden="true">🎬 </span>Filmed here: {episode.name}
+            </Link>
+          )}
+          {room.extraLink && (
+            <Link to={room.extraLink.to} className={noteLinkClass}>
+              <span aria-hidden="true">{room.extraLink.emoji} </span>
+              {room.extraLink.label}
+            </Link>
+          )}
+        </div>
       )}
       {note && <p className="font-mono text-[11px] text-blueprint-line">{note}</p>}
     </div>

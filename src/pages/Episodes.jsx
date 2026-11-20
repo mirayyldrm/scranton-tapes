@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router'
 import ErrorState from '../components/ui/ErrorState'
 import { FilterChips, SearchInput, SelectField } from '../components/ui/FormControls'
 import { EmptyState, LoadMoreButton } from '../components/ui/ListControls'
@@ -9,9 +10,12 @@ import TapeCard from '../components/ui/TapeCard'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useTheme } from '../hooks/useTheme'
 import { useListParams } from '../hooks/useListParams'
+import { useWatched } from '../hooks/useWatched'
 import { useEpisodeArchive } from '../hooks/useShowData'
 import { COLLECTIONS, ERAS } from '../utils/constants'
 import { EPISODE_SORTS, filterEpisodes, isInCollection, parsePositiveInt, sortEpisodes } from '../utils/filters'
+import { textLinkStyles } from '../utils/styles'
+import { countWatched } from '../utils/watched'
 
 const cardGrid = 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
 
@@ -54,6 +58,24 @@ function HalloweenShelf({ episodes, onShowAll }) {
   )
 }
 
+/** "12/202 watched" with a thin progress bar (the numbers are the accessible part). */
+function WatchProgress({ watched, total }) {
+  const percent = total ? Math.round((watched / total) * 100) : 0
+  return (
+    <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-wider text-ink-soft">
+      <span>
+        <span className="font-semibold text-ink">
+          {watched}/{total ?? '…'}
+        </span>{' '}
+        watched
+      </span>
+      <span aria-hidden="true" className="h-2 w-28 overflow-hidden rounded-full bg-fluorescent sm:w-40">
+        <span className="block h-full rounded-full bg-corporate" style={{ width: `${percent}%` }} />
+      </span>
+    </p>
+  )
+}
+
 /**
  * Footage Archive: every episode as a cassette card, with search (title + summary),
  * season / era / collection filters, sorting and "Load more". All filters live in the URL.
@@ -64,6 +86,7 @@ export default function Episodes() {
   const archive = useEpisodeArchive()
   const { office } = archive
   const { isHalloween } = useTheme()
+  const { watchedIds } = useWatched()
 
   // Read and validate the filters from the URL (unknown values are ignored).
   const season = parsePositiveInt(params.get('season'))
@@ -98,7 +121,14 @@ export default function Episodes() {
         eyebrow="Tape 002 · Footage archive"
         title="Footage Archive"
         description="Every episode the crew filmed, labelled and shelved. Search the tape labels and the logged summaries."
-      />
+      >
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <WatchProgress watched={episodes ? countWatched(watchedIds, episodes) : 0} total={episodes?.length} />
+          <Link to="/casino" className={`text-sm ${textLinkStyles}`}>
+            <span aria-hidden="true">🎰 </span>Can&apos;t decide? Try Casino Night →
+          </Link>
+        </div>
+      </PageHeader>
 
       <div className="mb-6 space-y-4 rounded-sm border border-rule bg-paper-dim p-4">
         <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1.4fr]">

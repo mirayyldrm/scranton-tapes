@@ -64,7 +64,8 @@ export const COLLECTIONS = {
 
 /**
  * Rooms on the Home page floor plan. Each room is a door to a section of the site;
- * the optional `filmedHere` episode is resolved to a real TVMaze episode at runtime.
+ * the optional `filmedHere` episode is resolved to a real TVMaze episode at runtime and
+ * `extraLink` adds a second small door (e.g. the Warehouse leads to Casino Night).
  * `area` is a CSS grid-area name used by the blueprint layout.
  */
 export const ROOMS = [
@@ -73,7 +74,15 @@ export const ROOMS = [
   { id: 'conference', name: 'Conference Room', to: '/report', section: 'Quarterly Report', area: 'conference', filmedHere: { season: 1, number: 2 } },
   { id: 'break', name: 'Break Room', to: '/olympics', section: 'Office Olympics', area: 'break', filmedHere: { season: 2, number: 3 } },
   { id: 'annex', name: 'Annex', to: '/employees', section: 'Employees', area: 'annex', filmedHere: { season: 4, number: 18 } },
-  { id: 'warehouse', name: 'Warehouse', to: '/episodes', section: 'Footage Archive', area: 'warehouse', filmedHere: { season: 2, number: 22 } },
+  {
+    id: 'warehouse',
+    name: 'Warehouse',
+    to: '/episodes',
+    section: 'Footage Archive',
+    area: 'warehouse',
+    filmedHere: { season: 2, number: 22 },
+    extraLink: { to: '/casino', label: 'Spin the Casino Night reels', emoji: '🎰' },
+  },
   { id: 'records', name: 'Records Room', to: '/seasons', section: 'Fiscal Years', area: 'records', filmedHere: null },
 ]
 
@@ -87,6 +96,7 @@ export const NAV_LINKS = [
   { to: '/dundies', label: 'Dundies' },
   { to: '/report', label: 'Report' },
   { to: '/olympics', label: 'Olympics' },
+  { to: '/casino', label: 'Casino' },
 ]
 
 /** localStorage keys for user preferences (separate from the API cache). */
@@ -95,5 +105,6 @@ export const STORAGE_KEYS = {
   /** Boolean Halloween switch from before the theme system; migrated once, then removed. */
   legacyHalloween: 'scranton:pref:halloween',
   visits: 'scranton:pref:visits',
+  watched: 'scranton:pref:watched',
   olympicsScores: 'scranton:pref:olympics-scores',
 }

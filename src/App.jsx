@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import Layout from './components/layout/Layout'
+import Casino from './pages/Casino'
 import Dundies from './pages/Dundies'
 import Employees from './pages/Employees'
 import EpisodeDetail from './pages/EpisodeDetail'
@@ -38,6 +39,7 @@ const router = createBrowserRouter([
           { path: 'dundies', element: <Dundies /> },
           { path: 'report', element: <Report /> },
           { path: 'olympics', element: <Olympics /> },
+          { path: 'casino', element: <Casino /> },
           { path: '*', element: <NotFound /> },
         ],
       },
