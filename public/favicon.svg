@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect x="2" y="7" width="28" height="18" rx="3" fill="#1d232b"/>
+  <circle cx="10" cy="16" r="4" fill="#d6312b"/>
+  <text x="16" y="19.5" font-family="monospace" font-size="8" font-weight="700" fill="#f7f4ec">REC</text>
+</svg>
