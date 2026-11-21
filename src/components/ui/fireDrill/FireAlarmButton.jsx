@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createAlarm } from '../../../services/alarmSound'
-import FireDrill from './FireDrill'
+
+// The drill (smoke, camera pipeline, image processing) is only downloaded when someone
+// actually pulls the alarm, which keeps it out of the main bundle.
+const FireDrill = lazy(() => import('./FireDrill'))
 
 /**
  * Red fire alarm pull station on the floor plan. Pulling it (click, tap, Enter or Space)
@@ -52,7 +55,11 @@ export default function FireAlarmButton() {
         </span>
         <span className="mt-1 font-mono text-[9px] uppercase tracking-wider">Pull down</span>
       </button>
-      {alarm && <FireDrill alarm={alarm} onClose={endDrill} />}
+      {alarm && (
+        <Suspense fallback={null}>
+          <FireDrill alarm={alarm} onClose={endDrill} />
+        </Suspense>
+      )}
     </>
   )
 }

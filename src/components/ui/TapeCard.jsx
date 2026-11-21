@@ -19,7 +19,7 @@ export default function TapeCard({ episode }) {
   return (
     <Link
       to={`/episodes/${episode.id}`}
-      className="group flex h-full flex-col rounded-md bg-ink p-2 shadow-md transition-transform duration-200 hover:-translate-y-1 motion-reduce:hover:translate-y-0"
+      className="parkour-item group flex h-full flex-col rounded-md bg-ink p-2 shadow-md transition-transform duration-200 hover:-translate-y-1 motion-reduce:hover:translate-y-0"
     >
       <div className="relative aspect-video overflow-hidden rounded-sm">
         <Photo

@@ -17,7 +17,7 @@ function FiscalYearCard({ season, summary }) {
   return (
     <Link
       to={`/seasons/${season.number}`}
-      className="group grid h-full grid-cols-[6rem_1fr] gap-4 rounded-sm border border-rule bg-paper p-4 shadow-sm transition-shadow hover:shadow-md"
+      className="parkour-item group grid h-full grid-cols-[6rem_1fr] gap-4 rounded-sm border border-rule bg-paper p-4 shadow-sm transition-shadow hover:shadow-md"
     >
       <Photo image={season.image} alt="" fallback={`S${season.number}`} className="aspect-[2/3] w-24 rounded-sm border border-rule" />
       <div className="flex flex-col">

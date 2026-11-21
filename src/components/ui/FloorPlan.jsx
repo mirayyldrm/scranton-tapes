@@ -21,7 +21,7 @@ function Room({ room, episode, note }) {
   return (
     <div
       data-area={room.area}
-      className="relative flex min-h-28 flex-col justify-between gap-3 rounded-sm border-2 border-blueprint-line/70 bg-blueprint/40 p-3 transition-colors focus-within:border-blueprint-ink hover:border-blueprint-ink hover:bg-blueprint-line/10"
+      className="parkour-item relative flex min-h-28 flex-col justify-between gap-3 rounded-sm border-2 border-blueprint-line/70 bg-blueprint/40 p-3 transition-colors focus-within:border-blueprint-ink hover:border-blueprint-ink hover:bg-blueprint-line/10"
     >
       <div>
         <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-blueprint-line">{room.section}</p>

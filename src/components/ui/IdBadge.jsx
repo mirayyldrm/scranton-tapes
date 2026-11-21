@@ -12,7 +12,7 @@ export default function IdBadge({ personId, name, actor, image, tag, badgeNumber
   return (
     <Link
       to={`/people/${personId}`}
-      className="group relative mt-3 flex h-full flex-col rounded-lg border border-rule bg-paper shadow-sm transition-shadow hover:shadow-lg"
+      className="parkour-item group relative mt-3 flex h-full flex-col rounded-lg border border-rule bg-paper shadow-sm transition-shadow hover:shadow-lg"
     >
       {/* Lanyard clip */}
       <span aria-hidden="true" className="absolute left-1/2 top-0 h-5 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-rule bg-paper-dim">

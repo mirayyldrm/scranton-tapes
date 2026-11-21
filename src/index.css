@@ -49,6 +49,30 @@
   --animate-lever-kick: lever-kick 650ms ease-in-out;
   --animate-bulbs: bulbs 1.2s steps(1, end) infinite;
   --animate-alarm-pulse: alarm-pulse 2s ease-in-out infinite;
+  --animate-parkour-shout: parkour-shout 1.9s ease-out both;
+
+  /* The big "PARKOUR!" shout: pops in with a wobble, then fades */
+  @keyframes parkour-shout {
+    0% {
+      opacity: 0;
+      transform: scale(0.4) rotate(-8deg);
+    }
+    15% {
+      opacity: 1;
+      transform: scale(1.15) rotate(3deg);
+    }
+    25% {
+      transform: scale(1) rotate(-2deg);
+    }
+    80% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.05);
+    }
+  }
 
   /* Fire drill: a slow red glow (0.5 Hz, smooth: no flashing) */
   @keyframes alarm-pulse {
@@ -420,6 +444,96 @@
 }
 
 /*
+ * PARKOUR! While the Layout root has data-parkour="on", every .parkour-item card jumps,
+ * flips, lands on its neighbour's spot, then jumps back. No measuring is needed: a card's
+ * neighbour is exactly "its own size + the grid gap" away, so the moves are written in %.
+ * Odd and even cards swap with each other in opposite directions; a lonely last card
+ * flips in place. Phones (one column) swap vertically. Delays ripple in groups of four.
+ */
+@keyframes parkour {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  20% {
+    translate: calc(var(--swap-x) * var(--swap-dir) * 0.5) calc(var(--swap-y) * var(--swap-dir) * 0.5 - 70px);
+    rotate: calc(180deg * var(--spin));
+  }
+  40%,
+  55% {
+    translate: calc(var(--swap-x) * var(--swap-dir)) calc(var(--swap-y) * var(--swap-dir));
+    rotate: calc(360deg * var(--spin));
+  }
+  75% {
+    translate: calc(var(--swap-x) * var(--swap-dir) * 0.5) calc(var(--swap-y) * var(--swap-dir) * 0.5 - 50px);
+    rotate: calc(540deg * var(--spin));
+  }
+  100% {
+    translate: 0 0;
+    rotate: calc(720deg * var(--spin));
+  }
+}
+
+@layer components {
+  /* The floor plan grid has a smaller gap than the card lists */
+  .floor-plan {
+    --swap-gap: 0.75rem;
+  }
+
+  .parkour-item {
+    --swap-x: calc(100% + var(--swap-gap, 1.25rem));
+    --swap-y: 0px;
+    --swap-dir: 1;
+    --spin: 1;
+    --parkour-delay: 0ms;
+  }
+
+  /* Cards wrapped in <li> count their list item; others (floor plan rooms) count themselves */
+  li:nth-child(even) > .parkour-item,
+  :not(li) > .parkour-item:nth-child(even) {
+    --swap-dir: -1;
+    --spin: -1;
+  }
+
+  li:last-child:nth-child(odd) > .parkour-item,
+  :not(li) > .parkour-item:last-child:nth-child(odd) {
+    --swap-dir: 0;
+  }
+
+  li:nth-child(4n + 2) > .parkour-item,
+  :not(li) > .parkour-item:nth-child(4n + 2) {
+    --parkour-delay: 90ms;
+  }
+  li:nth-child(4n + 3) > .parkour-item,
+  :not(li) > .parkour-item:nth-child(4n + 3) {
+    --parkour-delay: 180ms;
+  }
+  li:nth-child(4n) > .parkour-item,
+  :not(li) > .parkour-item:nth-child(4n) {
+    --parkour-delay: 270ms;
+  }
+
+  @media (width < 40rem) {
+    .parkour-item {
+      --swap-x: 0px;
+      --swap-y: calc(100% + var(--swap-gap, 1.25rem));
+    }
+  }
+
+  [data-parkour='on'] .parkour-item {
+    position: relative;
+    z-index: 2;
+    animation: parkour 1.5s cubic-bezier(0.35, 0, 0.25, 1) var(--parkour-delay) both;
+  }
+
+  /* The odd cards jump over the even ones */
+  [data-parkour='on'] li:nth-child(even) > .parkour-item,
+  [data-parkour='on'] :not(li) > .parkour-item:nth-child(even) {
+    z-index: 1;
+  }
+}
+
+/*
  * Respect "reduce motion": stop heavy animations (grain, focus pull, zooms, blinking).
  * Components also use Tailwind's motion-safe: variant, this is the global safety net.
  */
@@ -431,5 +545,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Parkour: the cards stay put; only the "PARKOUR!" text appears and disappears */
+  [data-parkour='on'] .parkour-item {
+    animation: none !important;
   }
 }

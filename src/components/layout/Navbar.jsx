@@ -3,9 +3,10 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { useTheme } from '../../hooks/useTheme'
 import { NAV_LINKS } from '../../utils/constants'
 import { infinityToggleStyles } from '../../utils/styles'
+import VoiceControl, { DoParkourButton } from './VoiceControl'
 
 const linkBase =
-  'rounded-sm px-2.5 py-1.5 font-mono text-[13px] font-medium uppercase tracking-wide transition-colors infinity:font-sans infinity:text-sm infinity:normal-case infinity:tracking-normal'
+  'rounded-sm px-2.5 py-1.5 font-mono text-[13px] font-medium uppercase tracking-wide transition-colors xl:px-2 infinity:font-sans infinity:text-sm infinity:normal-case infinity:tracking-normal'
 
 function navLinkClass({ isActive }) {
   return isActive
@@ -53,10 +54,11 @@ function ThemeToggles({ className = '' }) {
  * Top navigation bar. Shows every section inline from 1280px; below that the links move
  * into a toggleable menu. The menu closes on navigation and on Escape.
  * `actions` lets the Layout add extra buttons (e.g. WUPHF) next to the theme toggles.
- * On phones (below 640px) the theme toggles move into the menu's "Office tricks" row,
- * so the bar never needs to scroll sideways.
+ * The microphone (voice commands) shows only where speech recognition exists.
+ * On phones (below 640px) the theme toggles and "Do parkour" move into the menu's
+ * "Office tricks" row, so the bar never needs to scroll sideways.
  */
-export default function Navbar({ actions }) {
+export default function Navbar({ actions, onParkour }) {
   const { pathname } = useLocation()
   // The menu is "open for" a specific path, so navigating anywhere closes it automatically.
   const [menuOpenFor, setMenuOpenFor] = useState(null)
@@ -82,10 +84,11 @@ export default function Navbar({ actions }) {
             </span>
           </span>
           <span className="leading-tight">
-            <span className="block font-mono text-[13px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink group-hover:text-corporate sm:whitespace-nowrap sm:text-sm sm:tracking-[0.18em]">
+            {/* From 1280px the inline links and tricks need the room (the bar is never wider than 1280px): tighter title, no subtitle */}
+            <span className="block font-mono text-[13px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink group-hover:text-corporate sm:whitespace-nowrap sm:text-sm sm:tracking-[0.18em] xl:tracking-[0.08em]">
               The Scranton Tapes
             </span>
-            <span className="hidden text-xs text-ink-soft sm:block">Dunder Mifflin · Scranton Branch archive</span>
+            <span className="hidden text-xs text-ink-soft sm:block xl:hidden">Dunder Mifflin · Scranton Branch archive</span>
           </span>
         </Link>
 
@@ -101,6 +104,10 @@ export default function Navbar({ actions }) {
 
         <div className="flex items-center gap-2">
           {actions}
+          <VoiceControl onParkour={onParkour} />
+          <div className="hidden sm:block">
+            <DoParkourButton onParkour={onParkour} />
+          </div>
           <ThemeToggles className="hidden sm:flex" />
           <button
             ref={menuButtonRef}
@@ -137,7 +144,16 @@ export default function Navbar({ actions }) {
           </ul>
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 border-t border-dashed border-rule px-4 py-3 sm:hidden">
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">Office tricks</span>
-            <ThemeToggles className="flex" />
+            <div className="flex items-center gap-2">
+              {/* Close the menu first, so the cards doing parkour are visible */}
+              <DoParkourButton
+                onParkour={() => {
+                  setMenuOpenFor(null)
+                  onParkour()
+                }}
+              />
+              <ThemeToggles className="flex" />
+            </div>
           </div>
         </div>
       )}
