@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useTheme } from '../../hooks/useTheme'
+import { markSecretFound } from '../../services/secretsStore'
 import { addWuphfs, createWuphfBatch } from '../../utils/wuphf'
 
 /** How long the parkour tricks last (longest card delay + animation, with a little spare). */
@@ -37,14 +38,20 @@ export default function Layout() {
   }, [pathname])
 
   // PARKOUR! (voice command or button): a new trigger while it runs is ignored.
-  const startParkour = () => setParkour(true)
+  const startParkour = () => {
+    setParkour(true)
+    markSecretFound('parkour')
+  }
   useEffect(() => {
     if (!parkour) return undefined
     const timer = setTimeout(() => setParkour(false), PARKOUR_MS)
     return () => clearTimeout(timer)
   }, [parkour])
 
-  const sendWuphf = () => setWuphfs((current) => addWuphfs(current, createWuphfBatch()))
+  const sendWuphf = () => {
+    setWuphfs((current) => addWuphfs(current, createWuphfBatch()))
+    markSecretFound('wuphf')
+  }
   const dismissWuphf = (id) => setWuphfs((current) => current.filter((item) => item.id !== id))
 
   return (

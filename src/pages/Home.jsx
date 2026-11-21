@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import ErrorState from '../components/ui/ErrorState'
 import FloorPlan from '../components/ui/FloorPlan'
+import SecretsChecklist from '../components/ui/SecretsChecklist'
 import { LoadingState, Skeleton } from '../components/ui/Skeleton'
 import TalkingHead from '../components/ui/TalkingHead'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -75,8 +76,8 @@ function CaseFileSkeleton() {
 }
 
 /**
- * Home page: introduction to the universe, the office floor plan (main navigation),
- * a random talking-head quote and the show's case file.
+ * Home page: introduction to the universe, the office floor plan (main navigation), the
+ * "Things to try in this office" checklist, a random talking-head quote and the show's case file.
  * Once the TVMaze data is in, it starts warming the IMDb cache in the background.
  */
 export default function Home() {
@@ -104,7 +105,8 @@ export default function Home() {
         </p>
       </section>
 
-      <section aria-labelledby="floor-plan-title">
+      {/* tabIndex -1: the "Find the bullpen" hint in the checklist moves focus here */}
+      <section id="floor-plan" tabIndex={-1} aria-labelledby="floor-plan-title" className="scroll-mt-24 focus:outline-none">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="floor-plan-title" className={sectionTitleStyles}>
             Floor plan · Scranton branch
@@ -113,6 +115,8 @@ export default function Home() {
         </div>
         <FloorPlan episodes={episodes.data} seasonCount={seasons.data?.length} />
       </section>
+
+      <SecretsChecklist />
 
       <TalkingHead />
 

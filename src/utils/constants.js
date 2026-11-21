@@ -110,5 +110,6 @@ export const STORAGE_KEYS = {
   visits: 'scranton:pref:visits',
   watched: 'scranton:pref:watched',
   fireDrillBest: 'scranton:pref:fire-drill-best',
+  secrets: 'scranton:pref:secrets',
   olympicsScores: 'scranton:pref:olympics-scores',
 }

@@ -47,8 +47,7 @@ export function removeRaw(key) {
   }
 }
 
-function readJson(key) {
-  const raw = readRaw(key)
+function parseJson(raw) {
   if (raw === null) return undefined
   try {
     return JSON.parse(raw)
@@ -67,9 +66,22 @@ function readJson(key) {
  *            set: (next: T | ((current: T) => T)) => void }}
  */
 export function createLocalStore(key, { initial, parse = (value, fallback) => value ?? fallback }) {
-  const load = () => parse(readJson(key), initial)
-  let state = load()
+  let savedRaw = readRaw(key) // the stored string `state` was built from
+  let state = parse(parseJson(savedRaw), initial)
   const listeners = new Set()
+
+  /**
+   * Re-reads the stored value if it changed behind this store's back (another tab).
+   * When storage is blocked it always reads null, so the in-memory value is kept.
+   * @returns {boolean} whether the value changed
+   */
+  function refresh() {
+    const raw = readRaw(key)
+    if (raw === savedRaw) return false
+    savedRaw = raw
+    state = parse(parseJson(raw), initial)
+    return true
+  }
 
   const emit = () => {
     for (const listener of listeners) listener()
@@ -78,8 +90,7 @@ export function createLocalStore(key, { initial, parse = (value, fallback) => va
   // Another tab changed (or cleared, key === null) the same storage.
   function onStorage(event) {
     if (event.key !== key && event.key !== null) return
-    state = load()
-    emit()
+    if (refresh()) emit()
   }
 
   return {
@@ -87,7 +98,12 @@ export function createLocalStore(key, { initial, parse = (value, fallback) => va
 
     subscribe(listener) {
       listeners.add(listener)
-      if (listeners.size === 1 && typeof window !== 'undefined') window.addEventListener('storage', onStorage)
+      if (listeners.size === 1 && typeof window !== 'undefined') {
+        // Nobody was listening for `storage` events until now: catch up first
+        // (React reads the snapshot again right after subscribing).
+        refresh()
+        window.addEventListener('storage', onStorage)
+      }
       return () => {
         listeners.delete(listener)
         if (listeners.size === 0 && typeof window !== 'undefined') window.removeEventListener('storage', onStorage)
@@ -96,10 +112,13 @@ export function createLocalStore(key, { initial, parse = (value, fallback) => va
 
     /** Replaces the value (or derives it from the current one). Same value: nothing happens. */
     set(next) {
+      // Without listeners no `storage` events arrived; another tab may have written since.
+      if (listeners.size === 0) refresh()
       const value = typeof next === 'function' ? next(state) : next
       if (Object.is(value, state)) return
       state = value
-      writeRaw(key, JSON.stringify(value))
+      const raw = JSON.stringify(value)
+      if (writeRaw(key, raw)) savedRaw = raw
       emit()
     },
   }

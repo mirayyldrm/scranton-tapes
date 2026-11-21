@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createAlarm } from '../../../services/alarmSound'
+import { markSecretFound } from '../../../services/secretsStore'
 
 // The drill (smoke, camera pipeline, image processing) is only downloaded when someone
 // actually pulls the alarm, which keeps it out of the main bundle.
@@ -28,6 +29,7 @@ export default function FireAlarmButton() {
     const sound = createAlarm()
     sound.ring()
     setAlarm(sound)
+    markSecretFound('fire-drill')
   }
 
   function endDrill() {

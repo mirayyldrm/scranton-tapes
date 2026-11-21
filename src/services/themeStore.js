@@ -6,6 +6,7 @@
 import { STORAGE_KEYS } from '../utils/constants'
 import { DEFAULT_THEME, migrateThemePreference, nextTheme, resolveTheme } from '../utils/theme'
 import { createLocalStore, readRaw, removeRaw, writeRaw } from './localStore'
+import { markSecretFound } from './secretsStore'
 
 function migrateLegacyPreference() {
   const legacy = readRaw(STORAGE_KEYS.legacyHalloween)
@@ -25,4 +26,5 @@ export const themeStore = createLocalStore(STORAGE_KEYS.theme, {
 /** Theme buttons call this: themes exclude each other, the active one switches back off. */
 export function toggleTheme(requested) {
   themeStore.set((current) => nextTheme(current, requested))
+  if (themeStore.getSnapshot() === 'infinity') markSecretFound('infinity')
 }

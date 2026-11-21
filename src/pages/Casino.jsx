@@ -13,6 +13,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useEpisodeArchive } from '../hooks/useShowData'
 import { useWatched } from '../hooks/useWatched'
+import { markSecretFound } from '../services/secretsStore'
 import { buildReelStrip, casinoPool, pickEpisode } from '../utils/casino'
 import { COLLECTIONS, ERAS } from '../utils/constants'
 import { episodeCode, formatDate, formatRating } from '../utils/format'
@@ -210,6 +211,7 @@ export default function Casino() {
     const { episode } = pickEpisode(episodes, { ...activeFilters, avoidId: spin?.winner.id ?? null }, rng)
     if (!episode) return
     setSpin({ id, winner: episode, strips: STRIP_LENGTHS.map((length) => buildReelStrip(pool, episode, rng, length)) })
+    markSecretFound('casino')
     // With reduced motion the reels do not scroll: show the result straight away.
     if (reducedMotion) setStoppedId(id)
   }

@@ -8,6 +8,7 @@ import { LoadingState, Skeleton } from '../components/ui/Skeleton'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useGuestIndex } from '../hooks/useGuestIndex'
 import { useCast, useEpisodeArchive } from '../hooks/useShowData'
+import { markSecretFound } from '../services/secretsStore'
 import { computeDundies } from '../utils/awards'
 import { buttonStyles } from '../utils/styles'
 
@@ -33,6 +34,11 @@ export default function Dundies() {
   const nextAward = awards[openedCount]
   const allOpened = awards.length > 0 && openedCount >= awards.length
   const lastOpened = openedCount > 0 ? awards[openedCount - 1] : null
+
+  function openEnvelopes(count) {
+    setOpenedCount(count)
+    if (count >= awards.length) markSecretFound('dundies') // the last winner is out
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -65,7 +71,7 @@ export default function Dundies() {
               <>
                 <button
                   type="button"
-                  onClick={() => setOpenedCount((count) => count + 1)}
+                  onClick={() => openEnvelopes(openedCount + 1)}
                   disabled={!nextAward || !isReady(nextAward)}
                   className={buttonStyles.primary}
                 >
@@ -74,7 +80,7 @@ export default function Dundies() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOpenedCount(awards.length)}
+                  onClick={() => openEnvelopes(awards.length)}
                   disabled={!awards.every(isReady)}
                   className={buttonStyles.ghost}
                 >

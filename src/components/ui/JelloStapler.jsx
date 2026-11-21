@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { markSecretFound } from '../../services/secretsStore'
 import { SHOW_ID } from '../../utils/constants'
 import { textLinkStyles } from '../../utils/styles'
 import Modal from './Modal'
@@ -76,8 +77,13 @@ export default function JelloStapler() {
   const [wobbling, setWobbling] = useState(false)
   const [creditsOpen, setCreditsOpen] = useState(false)
 
+  function openCredits() {
+    setCreditsOpen(true)
+    markSecretFound('jello')
+  }
+
   function handleClick() {
-    if (reducedMotion) setCreditsOpen(true)
+    if (reducedMotion) openCredits()
     else setWobbling(true)
   }
 
@@ -88,7 +94,7 @@ export default function JelloStapler() {
         onClick={handleClick}
         onAnimationEnd={() => {
           setWobbling(false)
-          setCreditsOpen(true)
+          openCredits()
         }}
         title="Is that… a stapler?"
         aria-label="Inspect the Jell-O on Dwight's desk"
