@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createAlarm } from '../../../services/alarmSound'
 import FireDrill from './FireDrill'
 
@@ -10,6 +10,16 @@ import FireDrill from './FireDrill'
 export default function FireAlarmButton() {
   const [alarm, setAlarm] = useState(null) // the running drill's sound; null = no drill
   const buttonRef = useRef(null)
+
+  // Close the sound when the drill ends or the page is left. This effect lives here, not in
+  // FireDrill: StrictMode mounts a new component, unmounts it and mounts it again in
+  // development, and that test unmount used to close the AudioContext the moment the drill
+  // opened, so no alarm or ding was ever heard. This button mounts long before an alarm
+  // exists, so the effect only runs when `alarm` really changes.
+  useEffect(() => {
+    if (!alarm) return undefined
+    return () => alarm.close()
+  }, [alarm])
 
   function pull() {
     const sound = createAlarm()

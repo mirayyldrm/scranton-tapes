@@ -9,7 +9,7 @@
  * - On an iPhone in silent mode Web Audio is muted by the system; the drill still works.
  */
 
-const VOLUME = 0.05 // square waves are loud; keep it gentle
+const VOLUME = 0.12 // clearly audible on laptop speakers; square waves are loud, so not more
 const ALARM_SECONDS = 4
 
 /** An object with the same methods that does nothing (no Web Audio support). */
@@ -59,7 +59,7 @@ export function createAlarm() {
       oscillator.type = 'sine'
       oscillator.frequency.setValueAtTime(1320, now)
       envelope.gain.setValueAtTime(0, now)
-      envelope.gain.linearRampToValueAtTime(3, now + 0.01)
+      envelope.gain.linearRampToValueAtTime(2, now + 0.01) // peak 0.24 overall
       envelope.gain.exponentialRampToValueAtTime(0.001, now + 0.9)
       oscillator.connect(envelope).connect(master)
       oscillator.start(now)

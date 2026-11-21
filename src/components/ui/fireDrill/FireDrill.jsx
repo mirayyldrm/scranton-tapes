@@ -75,7 +75,8 @@ function createCameraBuffers() {
  * Dwight's Fire Drill: full-screen smoke that the visitor clears by waving at the camera
  * (hand-written frame differencing, see utils/motion.js) or by dragging with a mouse or
  * finger, or with the arrow keys. Rendered in a native <dialog> (focus stays inside,
- * Escape stops the drill). Unmounting stops the animation loop, the camera and the sound.
+ * Escape stops the drill). Unmounting stops the animation loop and the camera; the sound
+ * belongs to FireAlarmButton, which closes it (see there for why).
  *
  * @param {{ alarm: ReturnType<typeof import('../../../services/alarmSound').createAlarm>, onClose: () => void }} props
  */
@@ -125,9 +126,6 @@ export default function FireDrill({ alarm, onClose }) {
     observer.observe(area)
     return () => observer.disconnect()
   }, [])
-
-  // The alarm sound belongs to this drill: silence it when the drill closes.
-  useEffect(() => () => alarm?.close(), [alarm])
 
   /** Fresh smoke for a new run. */
   function refillSmoke() {
